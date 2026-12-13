@@ -120,9 +120,20 @@ async fn an_endless_loop_is_stopped_and_others_keep_running() {
     let ticks = Arc::new(AtomicUsize::new(0));
     let counting = ticks.clone();
     // The test runtime has one thread: the counter only moves if the plugin yields.
+    // It counts its turns rather than sleeping: a single-threaded runtime looks at
+    // its timers only now and then while tasks keep waking, so a timer could be
+    // late however often the plugin yields (2 ticks on a slow macOS runner).
     let counter = tokio::spawn(async move {
         loop {
-            tokio::time::sleep(Duration::from_millis(10)).await;
+            let mut woke = false;
+            std::future::poll_fn(|cx| {
+                if std::mem::replace(&mut woke, true) {
+                    return std::task::Poll::Ready(());
+                }
+                cx.waker().wake_by_ref();
+                std::task::Poll::Pending
+            })
+            .await;
             counting.fetch_add(1, Ordering::Relaxed);
         }
     });
