@@ -1,0 +1,13 @@
+id = "table"
+name = "Table"
+version = "1.0.0"
+description = "Every task of the board in one table, grouped by whose turn, workflow, column or label, with bulk actions."
+author = "Stithy"
+
+[[views]]
+id = "table"
+name = "Table"
+place = "board"
+
+[permissions]
+api = ["tasks.read", "tasks.write", "agents.read", "people.read"]

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse</title>
+<link rel="stylesheet" href="/plugin-sdk/stithy.css">
+<link rel="stylesheet" href="pulse.css">
+<script src="/plugin-sdk/stithy.js"></script>
+<script src="app.js" defer></script>
+</head><body>
+<div id="msg" class="stithy-muted" role="status"></div>
+<section class="kpis" id="kpis" aria-label="Key figures"></section>
+<div class="grid">
+  <section class="stithy-card card flow" aria-labelledby="h-flow">
+    <h2 id="h-flow">Flow <span class="sub" id="flow-name"></span></h2>
+    <div id="flow" class="chart"></div>
+  </section>
+  <section class="stithy-card card agents" aria-labelledby="h-agents">
+    <h2 id="h-agents">Agents</h2>
+    <div id="agents" class="chart"></div>
+  </section>
+  <section class="stithy-card card ages" aria-labelledby="h-ages">
+    <h2 id="h-ages">Time in column <span class="sub">each dot a task, stuck ones ringed</span></h2>
+    <div id="ages" class="chart"></div>
+  </section>
+  <section class="stithy-card card days" aria-labelledby="h-days">
+    <h2 id="h-days">Last 14 days <span class="sub"><i class="key made"></i>made <i class="key done"></i>done</span></h2>
+    <div id="days" class="chart"></div>
+  </section>
+</div>
+</body></html>

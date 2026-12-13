@@ -1,0 +1,44 @@
+# The runner on the server itself, as its own account (stithy-runner), for
+# a Stithy user's agents: Stithy runs agents only on runners, and never
+# starts one. Pair it once: on the server, put a code in its file and start
+# it, or run `stithyd runner connect` as stithy-runner yourself:
+#   sudo -u stithy stithyd runner code --config /etc/stithy/config.toml --user <name> | sudo tee /etc/stithy/runner.code
+#   systemctl enable --now stithy-runner
+# The code is used only while it isn't paired. Sign the agents in as
+# stithy-runner (`sudo -u stithy-runner -i claude`) and give git an
+# identity there.
+[Unit]
+Description=Stithy runner on this server: runs agents
+Documentation=https://github.com/topp-technologies/stithy
+After=network-online.target stithy.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=stithy-runner
+Group=stithy-runner
+Environment=HOME=/var/lib/stithy-runner
+# Agents installed for the runner's account alone (Claude Code's installer
+# puts `claude` in ~/.local/bin) are found too.
+Environment=PATH=/var/lib/stithy-runner/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
+Environment=STITHY_URL=http://127.0.0.1:7420
+ExecStart=/usr/bin/stithyd runner connect ${STITHY_URL} --code-file /etc/stithy/runner.code
+Restart=on-failure
+RestartSec=10
+# Removed on the server: pair it again rather than retrying.
+RestartPreventExitStatus=3
+# The tmux server holding the agents must survive the runner's restarts.
+KillMode=process
+StateDirectory=stithy-runner
+StateDirectoryMode=0750
+NoNewPrivileges=true
+ProtectSystem=full
+# Not ProtectKernelTunables: with parts of /proc mounted over, the kernel
+# won't let bubblewrap mount the agents' own /proc.
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

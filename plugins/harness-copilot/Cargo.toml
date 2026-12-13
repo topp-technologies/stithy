@@ -1,0 +1,18 @@
+[package]
+name = "harness-copilot"
+description = "GitHub Copilot CLI over the Agent Client Protocol (built in)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+stithy-harness-adapters.workspace = true
+stithy-harness-sdk.workspace = true
+
+[lints]
+workspace = true

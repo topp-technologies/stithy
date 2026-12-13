@@ -1,0 +1,15 @@
+id = "backlog"
+name = "Backlog"
+version = "1.0.0"
+description = "Every task waiting in its workflow's first column, across workflows: your order (which the board's Up next shows), what was imported since you last looked, facets, search and bulk actions."
+author = "Stithy"
+category = "board"
+
+[[views]]
+id = "backlog"
+name = "Backlog"
+place = "page"
+icon = "list"
+
+[permissions]
+api = ["tasks.read", "tasks.write", "agents.read", "code.read", "people.read"]

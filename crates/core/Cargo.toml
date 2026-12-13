@@ -1,0 +1,31 @@
+[package]
+name = "stithy-core"
+description = "Domain types and core abstractions for Stithy"
+version.workspace = true
+edition.workspace = true
+publish = false
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+async-trait.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+toml.workspace = true
+ts-rs.workspace = true
+thiserror.workspace = true
+time.workspace = true
+jiff.workspace = true
+uuid.workspace = true
+tokio = { version = "1", default-features = false, features = ["sync"] }
+regex-automata = "0.4"
+portable-pty = { workspace = true, optional = true }
+
+[features]
+# PTY-based web attachments shared by the multiplexer backends.
+pty = ["dep:portable-pty"]
+
+[lints]
+workspace = true

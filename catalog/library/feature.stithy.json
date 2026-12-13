@@ -1,0 +1,1047 @@
+{
+  "stithy_team_library": 1,
+  "kind": "workflow",
+  "name": "Feature",
+  "description": "Plan, build, AI review, your review, pull request",
+  "spec": {
+    "edges": [
+      {
+        "from": "start",
+        "on": "done",
+        "to": "start_1"
+      },
+      {
+        "from": "build",
+        "on": "done",
+        "to": "build_1"
+      },
+      {
+        "from": "build_1",
+        "on": "done",
+        "to": "build_2"
+      },
+      {
+        "from": "built",
+        "on": "done",
+        "to": "built_1"
+      },
+      {
+        "from": "built_1",
+        "on": "done",
+        "to": "built_2"
+      },
+      {
+        "from": "finish",
+        "on": "done",
+        "to": "finish_1"
+      },
+      {
+        "from": "plan",
+        "on": "done",
+        "to": "plan_1"
+      },
+      {
+        "from": "plan_1",
+        "on": "done",
+        "to": "plan_2"
+      },
+      {
+        "from": "replan",
+        "on": "done",
+        "to": "replan_1"
+      },
+      {
+        "from": "plan_ready",
+        "on": "done",
+        "to": "plan_ready_1"
+      },
+      {
+        "from": "plan_ready_1",
+        "on": "done",
+        "to": "plan_ready_2"
+      },
+      {
+        "from": "revise_plan",
+        "on": "done",
+        "to": "revise_plan_1"
+      },
+      {
+        "from": "approve",
+        "on": "done",
+        "to": "approve_1"
+      },
+      {
+        "from": "rework",
+        "on": "done",
+        "to": "rework_1"
+      },
+      {
+        "from": "accept",
+        "on": "done",
+        "to": "accept_1"
+      },
+      {
+        "from": "rebuild",
+        "on": "done",
+        "to": "rebuild_1"
+      },
+      {
+        "from": "review",
+        "on": "done",
+        "to": "review_1"
+      },
+      {
+        "from": "request_changes",
+        "on": "done",
+        "to": "request_changes_1"
+      },
+      {
+        "from": "request_changes_1",
+        "on": "done",
+        "to": "request_changes_2"
+      },
+      {
+        "from": "approve_2",
+        "on": "done",
+        "to": "approve_2_1"
+      },
+      {
+        "from": "approve_2_1",
+        "on": "done",
+        "to": "approve_2_2"
+      },
+      {
+        "from": "remind",
+        "on": "done",
+        "to": "remind_1"
+      },
+      {
+        "from": "reviewed",
+        "on": "done",
+        "to": "reviewed_1"
+      },
+      {
+        "from": "address_review",
+        "on": "done",
+        "to": "address_review_1"
+      },
+      {
+        "from": "commit",
+        "on": "done",
+        "to": "commit_1"
+      },
+      {
+        "from": "commit_1",
+        "on": "done",
+        "to": "commit_2"
+      },
+      {
+        "from": "commit_2",
+        "on": "done",
+        "to": "commit_3"
+      },
+      {
+        "from": "committed",
+        "on": "done",
+        "to": "committed_1"
+      },
+      {
+        "from": "push",
+        "on": "done",
+        "to": "push_1"
+      },
+      {
+        "from": "revise_commits",
+        "on": "done",
+        "to": "revise_commits_1"
+      },
+      {
+        "from": "recommit",
+        "on": "done",
+        "to": "recommit_1"
+      },
+      {
+        "from": "publish",
+        "on": "done",
+        "to": "publish_1"
+      },
+      {
+        "from": "publish_1",
+        "on": "done",
+        "to": "publish_2"
+      },
+      {
+        "from": "publish_2",
+        "on": "done",
+        "to": "publish_3"
+      },
+      {
+        "from": "publish_3",
+        "on": "done",
+        "to": "publish_4"
+      },
+      {
+        "from": "new_comments",
+        "on": "done",
+        "to": "new_comments_1"
+      },
+      {
+        "from": "new_comments_1",
+        "on": "done",
+        "to": "new_comments_2"
+      },
+      {
+        "from": "assessed",
+        "on": "done",
+        "to": "assessed_1"
+      },
+      {
+        "from": "assessed_1",
+        "on": "done",
+        "to": "assessed_2"
+      },
+      {
+        "from": "address",
+        "on": "done",
+        "to": "address_1"
+      },
+      {
+        "from": "address_comments",
+        "on": "done",
+        "to": "address_comments_1"
+      },
+      {
+        "from": "reply_only",
+        "on": "done",
+        "to": "reply_only_1"
+      },
+      {
+        "from": "answered",
+        "on": "done",
+        "to": "answered_1"
+      },
+      {
+        "from": "merged",
+        "on": "done",
+        "to": "merged_1"
+      }
+    ],
+    "free_moves": true,
+    "initial": "backlog",
+    "name": "Feature",
+    "nodes": [
+      {
+        "by": "people",
+        "id": "start",
+        "input": {
+          "label": "Extra instructions (optional)",
+          "placeholder": "Constraints, hints, where to look…",
+          "required": false
+        },
+        "label": "Start planning",
+        "state": "backlog",
+        "type": "button",
+        "x": 0.0,
+        "y": 0.0
+      },
+      {
+        "id": "start_1",
+        "state": "backlog",
+        "to": "planning",
+        "type": "move_to",
+        "x": 300.0,
+        "y": 0.0
+      },
+      {
+        "from": [
+          "plan_review"
+        ],
+        "id": "build",
+        "state": "building",
+        "type": "entered",
+        "x": 0.0,
+        "y": 0.0
+      },
+      {
+        "id": "build_1",
+        "state": "building",
+        "type": "ensure_worktree",
+        "x": 300.0,
+        "y": 0.0
+      },
+      {
+        "follow_up": "The plan is approved. Implement it now:\n\n{{doc.plan}}\n\nWhen you are done, end your turn with a summary of what you changed and how you verified it.",
+        "harness": "claude",
+        "id": "build_2",
+        "mode": "auto",
+        "prompt": "You are working on task #{{task.number}}: {{task.title}}\n\n{{task.description}}\n\n{{task.attachments}}\n\n{{input}}\n\nImplement it. A separate reviewer will look at your changes. When you are done, end your turn with a short summary of what you changed and how you verified it.\n\nThe approved plan:\n\n{{doc.plan}}",
+        "role": "builder",
+        "state": "building",
+        "type": "start_session",
+        "x": 600.0,
+        "y": 0.0
+      },
+      {
+        "id": "built",
+        "label": "Built",
+        "role": "builder",
+        "state": "building",
+        "type": "agent_finished",
+        "x": 0.0,
+        "y": 110.0
+      },
+      {
+        "id": "built_1",
+        "name": "summary",
+        "role": "builder",
+        "state": "building",
+        "type": "capture_document",
+        "x": 300.0,
+        "y": 110.0
+      },
+      {
+        "id": "built_2",
+        "state": "building",
+        "to": "review",
+        "type": "move_to",
+        "x": 600.0,
+        "y": 110.0
+      },
+      {
+        "id": "finish",
+        "state": "done",
+        "type": "entered",
+        "x": 0.0,
+        "y": 0.0
+      },
+      {
+        "id": "finish_1",
+        "state": "done",
+        "type": "stop_sessions",
+        "x": 300.0,
+        "y": 0.0
+      },
+      {
+        "from": [
+          "backlog"
+        ],
+        "id": "plan",
+        "state": "planning",
+        "type": "entered",
+        "x": 0.0,
+        "y": 0.0
+      },
+      {
+        "id": "plan_1",
+        "state": "planning",
+        "type": "ensure_worktree",
+        "x": 300.0,
+        "y": 0.0
+      },
+      {
+        "harness": "claude",
+        "id": "plan_2",
+        "prompt": "You are working on task #{{task.number}}: {{task.title}}\n\n{{task.description}}\n\n{{task.attachments}}\n\n{{input}}\n\nInvestigate the codebase and write an implementation plan. Do not change any files yet.\nSave the finished plan with the Stithy `set_task_document` tool (name \"plan\", Markdown),\nthen end your turn with a short summary.",
+        "role": "builder",
+        "state": "planning",
+        "type": "start_session",
+        "x": 600.0,
+        "y": 0.0
+      },
+      {
+        "from": [
+          "plan_review"
+        ],
+        "id": "replan",
+        "state": "planning",
+        "type": "entered",
+        "x": 0.0,
+        "y": 110.0
+      },
+      {
+        "id": "replan_1",
+        "prompt": "Please revise the plan based on this feedback:\n\n{{input}}\n\nSave the updated plan with `set_task_document` (name \"plan\") and end your turn.",
+        "role": "builder",
+        "state": "planning",
+        "type": "send_prompt",
+        "x": 300.0,
+        "y": 110.0
+      },
+      {
+        "id": "plan_ready",
+        "label": "Plan ready",
+        "role": "builder",
+        "state": "planning",
+        "type": "agent_finished",
+        "x": 0.0,
+        "y": 220.0
+      },
+      {
+        "id": "plan_ready_1",
+        "name": "plan",
+        "role": "builder",
+        "state": "planning",
+        "type": "capture_document",
+        "x": 300.0,
+        "y": 220.0
+      },
+      {
+        "id": "plan_ready_2",
+        "state": "planning",
+        "to": "plan_review",
+        "type": "move_to",
+        "x": 600.0,
+        "y": 220.0
+      },
+      {
+        "by": "people",
+        "id": "revise_plan",
+        "input": {
+          "label": "Feedback for the agent",
+          "required": true
+        },
+        "label": "Request changes",
+        "state": "plan_review",
+        "type": "button",
+        "x": 0.0,
+        "y": 0.0
+      },
+      {
+        "id": "revise_plan_1",
+        "state": "plan_review",
+        "to": "planning",
+        "type": "move_to",
+        "x": 300.0,
+        "y": 0.0
+      },
+      {
+        "by": "people",
+        "id": "approve",
+        "label": "Approve plan",
+        "state": "plan_review",
+        "type": "button",
+        "x": 0.0,
+        "y": 110.0
+      },
+      {
+        "id": "approve_1",
+        "state": "plan_review",
+        "to": "building",
+        "type": "move_to",
+        "x": 300.0,
+        "y": 110.0
+      },
+      {
+        "by": "people",
+        "id": "rework",
+        "input": {
+          "label": "Feedback for the agent",
+          "required": true
+        },
+        "label": "Request changes",
+        "stages": [
+          "yours"
+        ],
+        "state": "review",
+        "type": "button",
+        "x": 0.0,
+        "y": 0.0
+      },
+      {
+        "id": "rework_1",
+        "state": "review",
+        "to": "building",
+        "type": "move_to",
+        "x": 300.0,
+        "y": 0.0
+      },
+      {
+        "by": "people",
+        "id": "accept",
+        "label": "Accept",
+        "stages": [
+          "yours"
+        ],
+        "state": "review",
+        "type": "button",
+        "x": 0.0,
+        "y": 110.0
+      },
+      {
+        "id": "accept_1",
+        "state": "review",
+        "to": "pull_request",
+        "type": "move_to",
+        "x": 300.0,
+        "y": 110.0
+      },
+      {
+        "from": [
+          "review:yours"
+        ],
+        "id": "rebuild",
+        "state": "building",
+        "type": "entered",
+        "x": 0.0,
+        "y": 440.0
+      },
+      {
+        "follow_up": "Review feedback on your changes:\n\n{{input}}\n\nAddress it, then end your turn with a summary of what you changed.",
+        "harness": "claude",
+        "id": "rebuild_1",
+        "mode": "auto",
+        "prompt": "Review feedback on task #{{task.number}}: {{task.title}}\n\n{{input}}\n\nThe work so far is in this worktree. Address the feedback, commit, then end your turn with a summary of what you changed.",
+        "role": "builder",
+        "state": "building",
+        "type": "start_session",
+        "x": 300.0,
+        "y": 440.0
+      },
+      {
+        "from": [
+          "building"
+        ],
+        "id": "review",
+        "state": "review",
+        "type": "entered",
+        "x": 0.0,
+        "y": 220.0
+      },
+      {
+        "agent": "code-reviewer",
+        "follow_up": "The builder worked on your review. Their summary:\n{{doc.summary}}\n\n{{task.feedback}}\n\n{{round.previous}}\n\nLook at what changed since your last review: check whether your comments were addressed and resolve each one that was (resolve_review_comment), and comment on new problems with the add_review_comment tool. Then finish with press_task_button: \"approve\" when the work is ready and your threads are resolved, or \"request_changes\" with your written review as input.",
+        "harness": "claude",
+        "id": "review_1",
+        "prompt": "Review the changes for task #{{task.number}}: {{task.title}}\n\n{{task.description}}\n\n{{task.feedback}}\n\nThe builder's summary:\n{{doc.summary}}\n\n{{round.previous}}\n\nLook at the changes on the task's branch (git diff against its base). Comment on specific lines with the add_review_comment tool. Then finish with press_task_button: \"approve\" when the work is ready and you left no line comments, or \"request_changes\" with your written review as input. Line comments go to the builder with \"request_changes\", and you can approve only once they are resolved: with any, request changes and say which are only suggestions.",
+        "role": "reviewer",
+        "state": "review",
+        "type": "start_session",
+        "x": 300.0,
+        "y": 220.0
+      },
+      {
+        "by": "agents",
+        "id": "request_changes",
+        "input": {
+          "label": "Review",
+          "placeholder": "What must change, and why",
+          "required": true
+        },
+        "label": "Request changes",
+        "stages": [
+          "ai"
+        ],
+        "state": "review",
+        "type": "button",
+        "x": 0.0,
+        "y": 330.0
+      },
+      {
+        "id": "request_changes_1",
+        "limit": 3,
+        "loop": "review",
+        "state": "review",
+        "then": "review",
+        "then_stage": "yours",
+        "type": "record_round",
+        "verdict": "changes",
+        "x": 300.0,
+        "y": 330.0
+      },
+      {
+        "id": "request_changes_2",
+        "state": "review",
+        "to": "building",
+        "type": "move_to",
+        "x": 600.0,
+        "y": 330.0
+      },
+      {
+        "by": "agents",
+        "id": "approve_2",
+        "input": {
+          "label": "Review (optional)",
+          "required": false
+        },
+        "label": "Approve",
+        "stages": [
+          "ai"
+        ],
+        "state": "review",
+        "type": "button",
+        "x": 0.0,
+        "y": 440.0
+      },
+      {
+        "id": "approve_2_1",
+        "loop": "review",
+        "state": "review",
+        "type": "record_round",
+        "verdict": "approved",
+        "x": 300.0,
+        "y": 440.0
+      },
+      {
+        "id": "approve_2_2",
+        "stage": "yours",
+        "state": "review",
+        "type": "set_stage",
+        "x": 600.0,
+        "y": 440.0
+      },
+      {
+        "id": "remind",
+        "label": "Reviewer stopped",
+        "role": "reviewer",
+        "stages": [
+          "ai"
+        ],
+        "state": "review",
+        "type": "agent_finished",
+        "x": 0.0,
+        "y": 550.0
+      },
+      {
+        "at_most": 1,
+        "id": "remind_1",
+        "prompt": "Finish the review: press_task_button \"approve\", or \"request_changes\" with your review as input.",
+        "role": "reviewer",
+        "state": "review",
+        "type": "send_prompt",
+        "x": 300.0,
+        "y": 550.0
+      },
+      {
+        "id": "reviewed",
+        "stages": [
+          "yours"
+        ],
+        "state": "review",
+        "type": "entered",
+        "x": 0.0,
+        "y": 660.0
+      },
+      {
+        "id": "reviewed_1",
+        "role": "reviewer",
+        "state": "review",
+        "type": "stop_sessions",
+        "x": 300.0,
+        "y": 660.0
+      },
+      {
+        "from": [
+          "review:ai"
+        ],
+        "id": "address_review",
+        "state": "building",
+        "type": "entered",
+        "x": 0.0,
+        "y": 550.0
+      },
+      {
+        "follow_up": "The reviewer asked for changes (review round {{round.number}} of {{round.limit}}):\n\n{{round.review}}\n\n{{round.comments}}\n\nAddress them, then end your turn with a short summary of what you changed.",
+        "harness": "claude",
+        "id": "address_review_1",
+        "mode": "auto",
+        "prompt": "Review feedback on task #{{task.number}}: {{task.title}}\n\nThe reviewer asked for changes (review round {{round.number}} of {{round.limit}}):\n\n{{round.review}}\n\n{{round.comments}}\n\nThe work so far is in this worktree. Address them, then end your turn with a short summary of what you changed.",
+        "role": "builder",
+        "state": "building",
+        "type": "start_session",
+        "x": 300.0,
+        "y": 550.0
+      },
+      {
+        "from": [
+          "review"
+        ],
+        "id": "commit",
+        "state": "pull_request",
+        "type": "entered",
+        "x": 0.0,
+        "y": 0.0
+      },
+      {
+        "id": "commit_1",
+        "role": "reviewer",
+        "state": "pull_request",
+        "type": "stop_sessions",
+        "x": 300.0,
+        "y": 0.0
+      },
+      {
+        "id": "commit_2",
+        "role": "committer",
+        "state": "pull_request",
+        "type": "stop_sessions",
+        "x": 600.0,
+        "y": 0.0
+      },
+      {
+        "harness": "claude",
+        "id": "commit_3",
+        "mode": "auto",
+        "prompt": "Commit the work on task #{{task.number}}: {{task.title}}\n\nThe changes in this worktree are reviewed and accepted. Commit them the way this project does: follow the message style of `git log` and any contributing guidelines, and use a commit skill if you have one. Split the work into separate commits where it holds separate changes; one change is one commit. The builder may have committed some of it already: you may reword, split or squash those commits too, as long as they aren't pushed (`git log --branches --not --remotes` lists the ones that aren't). Never change pushed commits; add new ones on top. Don't push: the user checks the commits first. Leave nothing uncommitted, unless it doesn't belong in the repository (build output, secrets); then say so. Then save the pull request's description with `set_task_document` (name \"pull_request\"): what changes and why, for reviewers who know nothing of how it was built (no review rounds, comment ids or talk with the reviewer), in the project's style for pull requests if it has one. End your turn with the list of commits.",
+        "role": "committer",
+        "state": "pull_request",
+        "type": "start_session",
+        "x": 900.0,
+        "y": 0.0
+      },
+      {
+        "id": "committed",
+        "label": "Committed",
+        "role": "committer",
+        "stages": [
+          "committing"
+        ],
+        "state": "pull_request",
+        "type": "agent_finished",
+        "x": 0.0,
+        "y": 110.0
+      },
+      {
+        "id": "committed_1",
+        "stage": "commits",
+        "state": "pull_request",
+        "type": "set_stage",
+        "x": 300.0,
+        "y": 110.0
+      },
+      {
+        "by": "people",
+        "id": "push",
+        "label": "Push",
+        "stages": [
+          "commits"
+        ],
+        "state": "pull_request",
+        "type": "button",
+        "x": 0.0,
+        "y": 220.0
+      },
+      {
+        "id": "push_1",
+        "stage": "open",
+        "state": "pull_request",
+        "type": "set_stage",
+        "x": 300.0,
+        "y": 220.0
+      },
+      {
+        "by": "people",
+        "id": "revise_commits",
+        "input": {
+          "label": "Feedback for the agent",
+          "required": true
+        },
+        "label": "Request changes",
+        "stages": [
+          "commits"
+        ],
+        "state": "pull_request",
+        "type": "button",
+        "x": 0.0,
+        "y": 330.0
+      },
+      {
+        "id": "revise_commits_1",
+        "stage": "committing",
+        "state": "pull_request",
+        "type": "set_stage",
+        "x": 300.0,
+        "y": 330.0
+      },
+      {
+        "from": [
+          "pull_request:commits"
+        ],
+        "id": "recommit",
+        "stages": [
+          "committing"
+        ],
+        "state": "pull_request",
+        "type": "entered",
+        "x": 0.0,
+        "y": 440.0
+      },
+      {
+        "id": "recommit_1",
+        "prompt": "The user checked the commits and asks for changes:\n\n{{input}}\n\nChange the commits that aren't pushed yet as asked (reword, split, squash, reorder); never change pushed ones. End your turn with the list of commits.",
+        "role": "committer",
+        "state": "pull_request",
+        "type": "send_prompt",
+        "x": 300.0,
+        "y": 440.0
+      },
+      {
+        "from": [
+          "pull_request:commits"
+        ],
+        "id": "publish",
+        "stages": [
+          "open"
+        ],
+        "state": "pull_request",
+        "type": "entered",
+        "x": 0.0,
+        "y": 550.0
+      },
+      {
+        "id": "publish_1",
+        "role": "committer",
+        "state": "pull_request",
+        "type": "stop_sessions",
+        "x": 300.0,
+        "y": 550.0
+      },
+      {
+        "id": "publish_2",
+        "state": "pull_request",
+        "type": "push",
+        "x": 600.0,
+        "y": 550.0
+      },
+      {
+        "draft": false,
+        "id": "publish_3",
+        "state": "pull_request",
+        "type": "open_pull_request",
+        "x": 900.0,
+        "y": 550.0
+      },
+      {
+        "id": "publish_4",
+        "state": "pull_request",
+        "type": "post_replies",
+        "x": 1200.0,
+        "y": 550.0
+      },
+      {
+        "id": "new_comments",
+        "label": "New comments",
+        "on": [
+          "comments"
+        ],
+        "stages": [
+          "open",
+          "comments"
+        ],
+        "state": "pull_request",
+        "type": "pull_request",
+        "x": 0.0,
+        "y": 660.0
+      },
+      {
+        "id": "new_comments_1",
+        "role": "triager",
+        "state": "pull_request",
+        "type": "stop_sessions",
+        "x": 300.0,
+        "y": 660.0
+      },
+      {
+        "harness": "claude",
+        "id": "new_comments_2",
+        "prompt": "Reviewers commented on the pull request of task #{{task.number}}: {{task.title}} ({{pr.url}}).\n\n{{task.description}}\n\nWhat was built:\n{{doc.summary}}\n\nThe new comments:\n\n{{pr.new_comments}}\n\nRead each comment together with the code it is about (the task's branch is checked out here; don't change anything). Then call assess_pr_comments once with every comment: what it asks and whether the reviewer is right, your recommendation (\"change\" the code, only \"reply\", or \"skip\"), and a short reply to post in the user's voice (for a change, what will be done; it is posted after the fix is pushed). One reply per thread: a comment that only continues a thread you already answer gets \"skip\", unless it asks for something new. Name comments by what they say, never by their ids: the user reads your assessments. The user decides on the task. End your turn with one line saying how many comments need code changes.",
+        "role": "triager",
+        "state": "pull_request",
+        "type": "start_session",
+        "x": 600.0,
+        "y": 660.0
+      },
+      {
+        "id": "assessed",
+        "label": "Comments assessed",
+        "role": "triager",
+        "stages": [
+          "open",
+          "comments"
+        ],
+        "state": "pull_request",
+        "type": "agent_finished",
+        "x": 0.0,
+        "y": 770.0
+      },
+      {
+        "id": "assessed_1",
+        "role": "triager",
+        "state": "pull_request",
+        "type": "stop_sessions",
+        "x": 300.0,
+        "y": 770.0
+      },
+      {
+        "id": "assessed_2",
+        "stage": "comments",
+        "state": "pull_request",
+        "type": "set_stage",
+        "x": 600.0,
+        "y": 770.0
+      },
+      {
+        "by": "people",
+        "id": "address",
+        "input": {
+          "label": "Notes for the builder (optional)",
+          "required": false
+        },
+        "label": "Change the code",
+        "stages": [
+          "comments"
+        ],
+        "state": "pull_request",
+        "type": "button",
+        "x": 0.0,
+        "y": 880.0
+      },
+      {
+        "id": "address_1",
+        "state": "pull_request",
+        "to": "building",
+        "type": "move_to",
+        "x": 300.0,
+        "y": 880.0
+      },
+      {
+        "by": "people",
+        "id": "reply_only",
+        "label": "Only reply",
+        "stages": [
+          "comments"
+        ],
+        "state": "pull_request",
+        "type": "button",
+        "x": 0.0,
+        "y": 990.0
+      },
+      {
+        "id": "reply_only_1",
+        "stage": "open",
+        "state": "pull_request",
+        "type": "set_stage",
+        "x": 300.0,
+        "y": 990.0
+      },
+      {
+        "from": [
+          "pull_request:comments"
+        ],
+        "id": "answered",
+        "stages": [
+          "open"
+        ],
+        "state": "pull_request",
+        "type": "entered",
+        "x": 0.0,
+        "y": 1100.0
+      },
+      {
+        "id": "answered_1",
+        "state": "pull_request",
+        "type": "post_replies",
+        "x": 300.0,
+        "y": 1100.0
+      },
+      {
+        "id": "merged",
+        "label": "Merged",
+        "on": [
+          "merged"
+        ],
+        "state": "pull_request",
+        "type": "pull_request",
+        "x": 0.0,
+        "y": 1210.0
+      },
+      {
+        "id": "merged_1",
+        "state": "pull_request",
+        "to": "done",
+        "type": "move_to",
+        "x": 300.0,
+        "y": 1210.0
+      },
+      {
+        "from": [
+          "pull_request:comments"
+        ],
+        "id": "address_comments",
+        "state": "building",
+        "type": "entered",
+        "x": 0.0,
+        "y": 990.0
+      },
+      {
+        "follow_up": "Reviewers commented on the pull request ({{pr.url}}). The user chose these comments to address in the code:\n\n{{pr.comments}}\n\n{{input}}\n\nMake the changes. A reviewer and then the user look at them before they are pushed. End your turn with a short summary of what you changed and how you verified it.",
+        "harness": "claude",
+        "id": "address_comments_1",
+        "mode": "auto",
+        "prompt": "Reviewers commented on the pull request of task #{{task.number}}: {{task.title}} ({{pr.url}}).\n\n{{task.description}}\n\nThe user chose these comments to address in the code:\n\n{{pr.comments}}\n\n{{input}}\n\nMake the changes. A reviewer and then the user look at them before they are pushed. End your turn with a short summary of what you changed and how you verified it.",
+        "role": "builder",
+        "state": "building",
+        "type": "start_session",
+        "x": 300.0,
+        "y": 990.0
+      }
+    ],
+    "states": [
+      {
+        "id": "backlog",
+        "name": "Backlog"
+      },
+      {
+        "id": "planning",
+        "name": "Planning"
+      },
+      {
+        "id": "plan_review",
+        "name": "Plan review"
+      },
+      {
+        "id": "building",
+        "name": "Building"
+      },
+      {
+        "id": "review",
+        "name": "Review",
+        "stages": [
+          {
+            "id": "ai",
+            "name": "AI review"
+          },
+          {
+            "id": "yours",
+            "name": "Your review"
+          }
+        ]
+      },
+      {
+        "id": "pull_request",
+        "name": "Pull request",
+        "stages": [
+          {
+            "id": "committing",
+            "name": "Committing"
+          },
+          {
+            "id": "commits",
+            "name": "Check commits"
+          },
+          {
+            "id": "open",
+            "name": "Open"
+          },
+          {
+            "id": "comments",
+            "name": "Comments"
+          }
+        ]
+      },
+      {
+        "id": "done",
+        "name": "Done"
+      }
+    ]
+  }
+}

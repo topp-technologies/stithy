@@ -1,0 +1,36 @@
+[package]
+name = "stithy-plugin-host"
+description = "Runs Stithy's WebAssembly plugins: limits, permissions, failures"
+version.workspace = true
+edition.workspace = true
+publish = false
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+futures.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+stithy-core.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+wasmtime = { version = "51", default-features = false, features = ["anyhow", "component-model", "async", "cranelift", "cache", "parallel-compilation", "runtime", "std"] }
+wasmtime-wasi = { version = "51", default-features = false, features = ["p2"] }
+
+[lints.rust]
+# The workspace forbids unsafe code; wasmtime's generated bindings need `unsafe impl`,
+# so here it is denied and allowed only on the generated module.
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+
+[dev-dependencies]
+stithy-plugin-dist = { workspace = true, features = ["fixtures"] }
+tempfile.workspace = true

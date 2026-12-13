@@ -1,0 +1,14 @@
+Stithy
+Copyright 2026 Thomas Topp
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE),
+except for what plugins are built from:
+
+- The SDK for plugins: the files the server serves under /plugin-sdk/
+  (crates/stithyd/src/http/routes/plugin_sdk/), the plugin interface
+  (crates/plugin-host/wit/plugin.wit) and the crates plugins/harness-sdk and
+  plugins/tracker-sdk are licensed under the MIT License (LICENSE-MIT) or the
+  Apache License, Version 2.0, at your option.
+- The plugin template (plugin-template/) and the example plugins
+  (examples/plugins/) are licensed under MIT No Attribution (MIT-0): copy them
+  for a plugin under any license, without keeping a notice.

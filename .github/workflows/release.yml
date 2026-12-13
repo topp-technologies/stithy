@@ -1,0 +1,78 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            arch: x86_64
+            nfpm_arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+            nfpm_arch: arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - name: Build and pack
+        run: |
+          nix build -L .#stithyd-static && install -Dm0755 result/bin/stithyd dist/stithyd
+          cp -r result/share/stithy/catalog dist/catalog
+          tar -czf stithyd-${{ matrix.arch }}-linux.tar.gz -C dist stithyd catalog -C .. LICENSE LICENSE-MIT NOTICE THIRD-PARTY-LICENSES
+          for kind in rpm deb; do
+            VERSION=${GITHUB_REF_NAME#v} ARCH=${{ matrix.nfpm_arch }} nix run nixpkgs#nfpm -- package -p $kind -f packaging/nfpm.yaml -t .
+          done
+      - name: The release's notes from CHANGELOG.md
+        run: |
+          awk -v v="[${GITHUB_REF_NAME#v}]" '$1 == "##" { on = ($2 == v); next } /^\[[^]]+\]: / { next } on' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "CHANGELOG.md has no section ## [${GITHUB_REF_NAME#v}]"; exit 1; }
+      - uses: softprops/action-gh-release@v2
+        with:
+          body_path: notes.md
+          files: |
+            stithyd-*.tar.gz
+            stithy-*.rpm
+            stithy*.deb
+
+  # macOS, Apple silicon and Intel (built on one runner), for Homebrew
+  # (packaging/homebrew) and for downloading.
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin,wasm32-wasip2
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - name: Build the web UI
+        run: |
+          pnpm -C web install --frozen-lockfile
+          pnpm -C web build
+      - name: Build and pack
+        run: |
+          # The catalog (WebAssembly and web files: the same for both architectures).
+          cargo run --locked --release -p stithy-catalog-tool -- --out dist/catalog
+          for arch in aarch64 x86_64; do
+            cargo build --locked --release -p stithyd --target $arch-apple-darwin
+            mkdir -p dist/$arch && cp target/$arch-apple-darwin/release/stithyd dist/$arch/ && cp LICENSE LICENSE-MIT NOTICE THIRD-PARTY-LICENSES dist/$arch/
+            cp -r dist/catalog dist/$arch/catalog
+            tar -czf stithyd-$arch-macos.tar.gz -C dist/$arch stithyd catalog LICENSE LICENSE-MIT NOTICE THIRD-PARTY-LICENSES
+          done
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: stithyd-*-macos.tar.gz

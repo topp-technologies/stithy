@@ -1,0 +1,124 @@
+---
+// The docs' top bar, laid out like the website's (layouts/Site.astro): as
+// wide as the site's content (1280px), the mark (back to the website) and the
+// same links beside it, then the
+// docs' search, GitHub and Get started on the right.
+import Search from "virtual:starlight/components/Search";
+import SiteTitle from "virtual:starlight/components/SiteTitle";
+import SocialIcons from "virtual:starlight/components/SocialIcons";
+---
+
+<div class="header">
+  <div class="title-wrapper sl-flex">
+    <SiteTitle />
+  </div>
+  <nav aria-label="Main" class="site-nav sl-hidden md:sl-flex print:hidden">
+    <a href="/docs/features/">Features</a>
+    <a href="/docs/" aria-current="page">Docs</a>
+  </nav>
+  <div class="search sl-flex print:hidden">
+    <Search />
+  </div>
+  {/* On a phone GitHub sits beside the search, as on the website's bar; wider, with Get started. */}
+  <div class="sl-flex md:sl-hidden print:hidden social-icons phone-github">
+    <SocialIcons />
+  </div>
+  <div class="sl-hidden md:sl-flex print:hidden right-group">
+    <div class="sl-flex social-icons">
+      <SocialIcons />
+    </div>
+    <a class="get-started" href="/#get-started">Get started</a>
+  </div>
+</div>
+
+<style>
+  .header {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    height: 100%;
+    max-width: calc(1280px - 48px);
+    margin-inline: auto;
+  }
+
+  /* Right after the links on a wide screen; on a phone, at the right next to
+     the menu button. */
+  .search {
+    margin-inline-start: auto;
+  }
+
+  @media (min-width: 50rem) {
+    .search {
+      flex: 0 1 18rem;
+    }
+
+    .search :global(site-search),
+    .search :global(site-search > button) {
+      width: 100%;
+    }
+  }
+
+  .title-wrapper {
+    overflow: clip;
+    padding: 0.25rem;
+    margin: -0.25rem;
+    min-width: 0;
+  }
+
+  /* As tight as the website's bar on a phone, so the mark, the search and
+     GitHub fit a 320px screen; GitHub as far from the menu as there (56px
+     between the icons' centres). */
+  @media (max-width: 50rem) {
+    .header {
+      gap: 12px;
+    }
+
+    .phone-github {
+      margin-inline-end: 8px;
+    }
+  }
+
+  .right-group,
+  .social-icons {
+    gap: 1.25rem;
+    align-items: center;
+  }
+
+  .site-nav {
+    gap: 22px;
+    font-size: 15px;
+  }
+
+  .site-nav a {
+    color: var(--sl-color-gray-2);
+    text-decoration: none;
+  }
+
+  .site-nav a:hover,
+  .site-nav a[aria-current="page"] {
+    color: var(--sl-color-white);
+  }
+
+  /* The website's ".button.primary.small" (styles/site.css). */
+  .get-started {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--sl-color-accent);
+    border-radius: 8px;
+    background: var(--sl-color-accent);
+    color: var(--sl-color-text-invert);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: none;
+  }
+
+  .get-started:hover {
+    background: #ff8c4a;
+    color: var(--sl-color-text-invert);
+  }
+</style>

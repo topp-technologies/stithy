@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A question, or an idea to talk through
+    url: https://github.com/topp-technologies/stithy/discussions
+    about: Ask in Discussions, or try an idea out there before it becomes an issue.
+  - name: A security problem
+    url: https://github.com/topp-technologies/stithy/security/advisories/new
+    about: Please report it privately, not as an issue.

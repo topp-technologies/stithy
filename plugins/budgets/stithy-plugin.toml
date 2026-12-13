@@ -1,0 +1,78 @@
+id = "budgets"
+name = "Budgets"
+version = "1.2.0"
+description = "Limits on what agents spend, at API prices: a project's per calendar month, each task's, and each person's, in a project or across projects. Its people hear at 80% and at a limit, and the agents may pause there until the budget allows them again."
+author = "Stithy"
+category = "insight"
+app = true
+
+# A project's limits (`id`: the project's): per month, per task by
+# default; `pause`: stop the agents at a limit; `told`: what was told
+# this month (`{"month": "2026-11", "level": "most:<limit in nanodollars>"}`).
+[[tables]]
+name = "projects"
+columns = { month_usd = "real", task_usd = "real", pause = "bool", told = "json" }
+
+# Tasks it heard of (`id`: the task's): its number, its own limit ("Allow
+# more"; empty: the project's per task) and what was told (`most:<nanos>`).
+[[tables]]
+name = "tasks"
+columns = { project = "text", number = "int", limit_usd = "real", told = "text" }
+indexes = [["project"]]
+
+# A person's limit in a project (`id`: "<project>:<person>"): per calendar
+# month; `pause`: stop their agents there at the limit; `name`: theirs, to
+# say whose; `told`: what was told, "<month> <level>" ("2026-12 most:<nanos>").
+[[tables]]
+name = "members"
+columns = { project = "text", person = "text", month_usd = "real", pause = "bool", told = "text", name = "text" }
+indexes = [["project"], ["person"]]
+
+# A person's limit across every project (`id`: theirs), set by an admin.
+[[tables]]
+name = "people"
+columns = { month_usd = "real", pause = "bool", told = "text", name = "text" }
+
+[[views]]
+id = "settings"
+name = "Budget"
+place = "project_settings"
+
+[[views]]
+id = "task"
+name = "Budget"
+place = "task_details"
+
+[[views]]
+id = "allow"
+name = "Allow more"
+place = "dialog"
+
+[[views]]
+id = "limits"
+name = "Budget"
+place = "dialog"
+
+[[views]]
+id = "members"
+name = "Budgets per person"
+place = "project_settings"
+several_people = true
+
+[[views]]
+id = "people"
+name = "Budgets"
+place = "home"
+several_people = true
+
+[[views]]
+id = "limit"
+name = "Budget per person"
+place = "dialog"
+
+[permissions]
+database_kib = 4096
+events = ["usage.recorded", "task.removed", "project.removed"]
+api = ["tasks.read", "agents.read", "people.read"]
+needs = true
+holds = true

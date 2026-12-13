@@ -1,0 +1,82 @@
+---
+// Starlight's menu button with the website's look (layouts/Site.astro): two
+// lines, no round background, a cross while the menu is open.
+---
+
+<starlight-menu-button class="print:hidden">
+  <button aria-expanded="false" aria-label={Astro.locals.t("menuButton.accessibleLabel")} aria-controls="starlight__sidebar" class="sl-flex md:sl-hidden">
+    <svg class="open-menu" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
+    <svg class="close-menu" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
+  </button>
+</starlight-menu-button>
+
+<script>
+  class StarlightMenuButton extends HTMLElement {
+    btn = this.querySelector("button")!;
+
+    constructor() {
+      super();
+      this.btn.addEventListener("click", () => this.toggleExpanded());
+      // Escape closes the menu.
+      this.closest("nav")?.addEventListener("keyup", (e) => {
+        if ((e as KeyboardEvent).code === "Escape") {
+          this.setExpanded(false);
+          this.btn.focus();
+        }
+      });
+    }
+
+    setExpanded(expanded: boolean) {
+      this.setAttribute("aria-expanded", String(expanded));
+      document.body.toggleAttribute("data-mobile-menu-expanded", expanded);
+    }
+
+    toggleExpanded() {
+      this.setExpanded(this.getAttribute("aria-expanded") !== "true");
+    }
+  }
+
+  customElements.define("starlight-menu-button", StarlightMenuButton);
+</script>
+
+<style>
+  button {
+    position: fixed;
+    top: calc((var(--sl-nav-height) - 44px) / 2);
+    inset-inline-end: calc(var(--sl-nav-pad-x) - 10px);
+    z-index: var(--sl-z-index-navbar);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--sl-color-white);
+    cursor: pointer;
+  }
+
+  [aria-expanded="true"] .open-menu,
+  starlight-menu-button:not([aria-expanded="true"]) .close-menu {
+    display: none;
+  }
+
+  /* Wide screens have the sidebar: no menu. */
+  @media (min-width: 50rem) {
+    button {
+      display: none;
+    }
+  }
+</style>
+
+<style is:global>
+  [data-mobile-menu-expanded] {
+    overflow: hidden;
+  }
+
+  @media (min-width: 50rem) {
+    [data-mobile-menu-expanded] {
+      overflow: auto;
+    }
+  }
+</style>

@@ -1,0 +1,167 @@
+{
+  "stithy_team_library": 1,
+  "kind": "block",
+  "name": "Plan first",
+  "description": "An agent plans; you read and accept the plan before anything is built",
+  "spec": {
+    "edges": [
+      {
+        "from": "plan",
+        "on": "done",
+        "to": "plan_1"
+      },
+      {
+        "from": "plan_1",
+        "on": "done",
+        "to": "plan_2"
+      },
+      {
+        "from": "replan",
+        "on": "done",
+        "to": "replan_1"
+      },
+      {
+        "from": "plan_ready",
+        "on": "done",
+        "to": "plan_ready_1"
+      },
+      {
+        "from": "plan_ready_1",
+        "on": "done",
+        "to": "plan_ready_2"
+      },
+      {
+        "from": "revise_plan",
+        "on": "done",
+        "to": "revise_plan_1"
+      },
+      {
+        "from": "approve",
+        "on": "done",
+        "to": "approve_1"
+      }
+    ],
+    "nodes": [
+      {
+        "from": [
+          "$prev"
+        ],
+        "id": "plan",
+        "state": "planning",
+        "type": "entered",
+        "x": 0.0,
+        "y": 0.0
+      },
+      {
+        "id": "plan_1",
+        "state": "planning",
+        "type": "ensure_worktree",
+        "x": 300.0,
+        "y": 0.0
+      },
+      {
+        "harness": "claude",
+        "id": "plan_2",
+        "prompt": "You are working on task #{{task.number}}: {{task.title}}\n\n{{task.description}}\n\n{{task.attachments}}\n\n{{input}}\n\nInvestigate the codebase and write an implementation plan. Do not change any files yet.\nSave the finished plan with the Stithy `set_task_document` tool (name \"plan\", Markdown),\nthen end your turn with a short summary.",
+        "role": "builder",
+        "state": "planning",
+        "type": "start_session",
+        "x": 600.0,
+        "y": 0.0
+      },
+      {
+        "from": [
+          "plan_review"
+        ],
+        "id": "replan",
+        "state": "planning",
+        "type": "entered",
+        "x": 0.0,
+        "y": 110.0
+      },
+      {
+        "id": "replan_1",
+        "prompt": "Please revise the plan based on this feedback:\n\n{{input}}\n\nSave the updated plan with `set_task_document` (name \"plan\") and end your turn.",
+        "role": "builder",
+        "state": "planning",
+        "type": "send_prompt",
+        "x": 300.0,
+        "y": 110.0
+      },
+      {
+        "id": "plan_ready",
+        "label": "Plan ready",
+        "role": "builder",
+        "state": "planning",
+        "type": "agent_finished",
+        "x": 0.0,
+        "y": 220.0
+      },
+      {
+        "id": "plan_ready_1",
+        "name": "plan",
+        "role": "builder",
+        "state": "planning",
+        "type": "capture_document",
+        "x": 300.0,
+        "y": 220.0
+      },
+      {
+        "id": "plan_ready_2",
+        "state": "planning",
+        "to": "plan_review",
+        "type": "move_to",
+        "x": 600.0,
+        "y": 220.0
+      },
+      {
+        "by": "people",
+        "id": "revise_plan",
+        "input": {
+          "label": "Feedback for the agent",
+          "required": true
+        },
+        "label": "Request changes",
+        "state": "plan_review",
+        "type": "button",
+        "x": 0.0,
+        "y": 0.0
+      },
+      {
+        "id": "revise_plan_1",
+        "state": "plan_review",
+        "to": "planning",
+        "type": "move_to",
+        "x": 300.0,
+        "y": 0.0
+      },
+      {
+        "by": "people",
+        "id": "approve",
+        "label": "Approve plan",
+        "state": "plan_review",
+        "type": "button",
+        "x": 0.0,
+        "y": 110.0
+      },
+      {
+        "id": "approve_1",
+        "state": "plan_review",
+        "to": "$next",
+        "type": "move_to",
+        "x": 300.0,
+        "y": 110.0
+      }
+    ],
+    "states": [
+      {
+        "id": "planning",
+        "name": "Planning"
+      },
+      {
+        "id": "plan_review",
+        "name": "Plan review"
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+[package]
+name = "stithy-git"
+description = "Git operations for Stithy (worktrees, status) via the git CLI"
+version.workspace = true
+edition.workspace = true
+publish = false
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+ts-rs.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

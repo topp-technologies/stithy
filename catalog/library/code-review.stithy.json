@@ -1,0 +1,94 @@
+{
+  "stithy_team_library": 1,
+  "kind": "block",
+  "name": "Code review",
+  "description": "You look at the change; Request changes sends it back to the builder",
+  "spec": {
+    "builder_role": "builder",
+    "edges": [
+      {
+        "from": "rework",
+        "on": "done",
+        "to": "rework_1"
+      },
+      {
+        "from": "accept",
+        "on": "done",
+        "to": "accept_1"
+      },
+      {
+        "from": "rebuild",
+        "on": "done",
+        "to": "rebuild_1"
+      }
+    ],
+    "nodes": [
+      {
+        "by": "people",
+        "id": "rework",
+        "input": {
+          "label": "Feedback for the agent",
+          "required": true
+        },
+        "label": "Request changes",
+        "state": "code_review",
+        "type": "button",
+        "x": 0.0,
+        "y": 0.0
+      },
+      {
+        "id": "rework_1",
+        "state": "code_review",
+        "to": "$back",
+        "type": "move_to",
+        "x": 300.0,
+        "y": 0.0
+      },
+      {
+        "by": "people",
+        "id": "accept",
+        "label": "Accept",
+        "state": "code_review",
+        "type": "button",
+        "x": 0.0,
+        "y": 110.0
+      },
+      {
+        "id": "accept_1",
+        "state": "code_review",
+        "to": "$next",
+        "type": "move_to",
+        "x": 300.0,
+        "y": 110.0
+      },
+      {
+        "from": [
+          "code_review"
+        ],
+        "id": "rebuild",
+        "state": "$back",
+        "type": "entered",
+        "x": 0.0,
+        "y": 440.0
+      },
+      {
+        "follow_up": "Review feedback on your changes:\n\n{{input}}\n\nAddress it, then end your turn with a summary of what you changed.",
+        "harness": "claude",
+        "id": "rebuild_1",
+        "mode": "auto",
+        "prompt": "Review feedback on task #{{task.number}}: {{task.title}}\n\n{{input}}\n\nThe work so far is in this worktree. Address the feedback, commit, then end your turn with a summary of what you changed.",
+        "role": "builder",
+        "state": "$back",
+        "type": "start_session",
+        "x": 300.0,
+        "y": 440.0
+      }
+    ],
+    "states": [
+      {
+        "id": "code_review",
+        "name": "Code review"
+      }
+    ]
+  }
+}

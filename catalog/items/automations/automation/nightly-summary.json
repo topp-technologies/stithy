@@ -1,0 +1,33 @@
+{
+  "name": "Nightly summary",
+  "description": "Every evening the assistant writes what happened in the project today: tasks done, what waits for you.",
+  "flow": {
+    "nodes": [
+      {
+        "id": "evening",
+        "state": "",
+        "x": 0,
+        "y": 0,
+        "type": "schedule",
+        "label": "Weekdays at 18",
+        "cron": "0 18 * * 1-5"
+      },
+      {
+        "id": "ask",
+        "state": "",
+        "x": 300,
+        "y": 0,
+        "type": "ask_assistant",
+        "label": "Summarise the day",
+        "prompt": "Summarise today in this project: the tasks done, the ones that moved, and what waits for a person. Keep it short."
+      }
+    ],
+    "edges": [
+      {
+        "from": "evening",
+        "to": "ask",
+        "on": "done"
+      }
+    ]
+  }
+}

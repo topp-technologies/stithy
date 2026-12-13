@@ -1,0 +1,280 @@
+/* Stithy's look: its tokens and base styles, for the app (styles.css) and the views of the plugins that come with it (plugins/views.css). */
+
+/* Design tokens: "Forge" — dark iron with an ember accent. Dark is the only theme for now. */
+@theme {
+  --font-sans: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "Noto Sans Symbols 2", "Noto Sans Symbols", monospace;
+  /* The name only: stencil letters, as stamped into metal. */
+  --font-wordmark: "Big Shoulders Stencil Display Variable", "Space Grotesk Variable", sans-serif;
+
+  --color-bg: #14120f;
+  --color-rail: #18150f;
+  --color-panel: #1b1813;
+  --color-surface: #1d1a16;
+  --color-surface-2: #26211b;
+  --color-line: #2b2620;
+  --color-line-strong: #3a332a;
+  --color-fg: #ece6dc;
+  --color-fg-2: #d8d0c3;
+  --color-muted: #b0a698;
+  --color-subtle: #948a7c;
+  --color-accent: #ff7a2f;
+  --color-accent-soft: #3a2414;
+  /* The hot face of the logo's anvil. */
+  --color-glow: #ffd36b;
+  --color-on-accent: #1b0e04;
+  --color-waiting: #ffc53d;
+  --color-waiting-soft: #2e2410;
+  --color-working: #6fcf8a;
+  --color-working-soft: #16231a;
+  --color-done: #6fcf8a;
+  --color-danger: #ff8a80;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+/* --app-top and --app-height follow the visible area, which shrinks while the
+   on-screen keyboard is open (see viewport.ts). */
+#root {
+  position: fixed;
+  inset-inline: 0;
+  top: var(--app-top, 0);
+  height: var(--app-height, 100%);
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (max-width: 639px) {
+  body {
+    font-size: 15px;
+  }
+}
+
+/* In the base layer, so fields with their own focus style (`outline-none` and a
+   rounded border) win over it. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Rendered Markdown (task descriptions, plans, summaries). */
+.md {
+  line-height: 1.6;
+  color: var(--color-fg-2);
+  overflow-wrap: anywhere;
+}
+.md > * + * {
+  margin-top: 0.7em;
+}
+.md h1,
+.md h2,
+.md h3,
+.md h4 {
+  color: var(--color-fg);
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 1.1em;
+}
+.md h1 {
+  font-size: 1.35em;
+}
+.md h2 {
+  font-size: 1.15em;
+}
+.md h3,
+.md h4 {
+  font-size: 1em;
+}
+.md > :first-child {
+  margin-top: 0;
+}
+.md ul,
+.md ol {
+  padding-left: 1.4em;
+}
+.md ul {
+  list-style: disc;
+}
+.md ol {
+  list-style: decimal;
+}
+.md li + li {
+  margin-top: 0.25em;
+}
+.md a {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+.md code {
+  font-family: var(--font-mono);
+  /* Code shows what's typed: `-->` stays three characters, not an arrow. */
+  font-variant-ligatures: none;
+  font-size: 0.9em;
+  background: var(--color-surface-2);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+  /* A long command breaks rather than run past a narrow card (phones). */
+  overflow-wrap: anywhere;
+}
+.md pre {
+  background: #0d0c0a;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  padding: 0.8em 1em;
+  overflow-x: auto;
+}
+.md pre code {
+  background: none;
+  padding: 0;
+  overflow-wrap: normal;
+}
+.md blockquote {
+  border-left: 3px solid var(--color-line-strong);
+  padding-left: 0.9em;
+  color: var(--color-muted);
+}
+.md table {
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+}
+.md th,
+.md td {
+  border: 1px solid var(--color-line);
+  padding: 0.3em 0.6em;
+}
+.md hr {
+  border: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+/* Workflow canvas (React Flow) in the app's colors. */
+.react-flow {
+  --xy-background-color: var(--color-bg);
+  --xy-edge-stroke: #5d554b;
+  --xy-edge-stroke-width: 1.6;
+  --xy-edge-stroke-selected: var(--color-accent);
+  --xy-connectionline-stroke: var(--color-accent);
+  --xy-controls-button-background-color: var(--color-surface);
+  --xy-controls-button-background-color-hover: var(--color-surface-2);
+  --xy-controls-button-color: var(--color-muted);
+  --xy-controls-button-border-color: var(--color-line-strong);
+  --xy-node-boxshadow-selected: none;
+}
+.react-flow__node-lane,
+.react-flow__node-step {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.react-flow__edge.move-edge .react-flow__edge-path {
+  stroke: var(--color-done);
+  stroke-opacity: 0.55;
+}
+.react-flow__controls {
+  border-radius: 10px;
+  overflow: hidden;
+}
+@media (max-width: 639px) {
+  /* Pinch zooms on phones; the buttons would cover nodes. */
+  .react-flow__controls {
+    display: none;
+  }
+}
+/* The "+" on connections sits above the state boxes. */
+.react-flow__edgelabel-renderer {
+  z-index: 1002;
+}
+
+/*
+ * Syntax colours (highlight.js classes) of the file browser, the diffs, the chat and the reviews:
+ * saturated enough to tell apart on the dark background, warm like the rest of the app.
+ */
+.hljs-comment,
+.hljs-quote {
+  color: #7d7466;
+  font-style: italic;
+}
+.hljs-doctag {
+  color: #ffb86b;
+  font-style: italic;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-section {
+  color: #ff9b6a;
+}
+.hljs-built_in,
+.hljs-type {
+  color: #5ccfe6;
+}
+.hljs-meta,
+.hljs-variable.language_ {
+  color: #f28dc6;
+}
+.hljs-string,
+.hljs-regexp,
+.hljs-meta .hljs-string,
+.hljs-addition {
+  color: #a5d86e;
+}
+.hljs-subst {
+  color: #ece6dc;
+}
+.hljs-number,
+.hljs-literal,
+.hljs-symbol {
+  color: #f5c451;
+}
+.hljs-title,
+.hljs-title.function_,
+.hljs-link,
+.hljs-bullet {
+  color: #6cb6ff;
+}
+.hljs-title.class_,
+.hljs-title.class_.inherited__ {
+  color: #c792ea;
+}
+.hljs-attr,
+.hljs-attribute,
+.hljs-property,
+.hljs-selector-class,
+.hljs-selector-id {
+  color: #7fdbca;
+}
+.hljs-name,
+.hljs-tag {
+  color: #ff8f8f;
+}
+.hljs-variable,
+.hljs-template-variable,
+.hljs-params {
+  color: #e6d3b3;
+}
+.hljs-strong {
+  font-weight: 600;
+}
+.hljs-emphasis {
+  font-style: italic;
+}
+.hljs-deletion {
+  color: #ffb3b3;
+}

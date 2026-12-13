@@ -1,0 +1,53 @@
+# Stithy daemon configuration. Every key can also be set as STITHY_<KEY> in the
+# environment. See `stithyd config` for the effective values.
+
+# Keep this on loopback and put a TLS reverse proxy (nginx, Caddy) in front.
+listen = "127.0.0.1:7420"
+data_dir = "/var/lib/stithy"
+
+# Externally visible origin; enables a strict Origin check.
+# public_url = "https://stithy.example.com"
+
+# Set to true when behind a reverse proxy that sets X-Forwarded-For.
+trust_forwarded_for = false
+
+# Defaults to SQLite in data_dir.
+# database_url = "postgres://stithy@localhost/stithy"
+
+# Where plugins come from: by default the copy of Stithy's catalog that came
+# with the package (/usr/share/stithy/catalog). Naming catalogs replaces it, so
+# name it too. One at an address is signed by Stithy or one of catalog_keys.
+# catalogs = ["/usr/share/stithy/catalog", "https://plugins.example.com/stithy"]
+# catalog_keys = []
+
+# Directories under which projects may be added.
+allowed_project_roots = []
+
+# Agents run in tmux, and SSH users attach with it.
+[tmux]
+# Socket name (`tmux -L <name>`).
+socket = "stithy"
+
+# Prices per model, in US dollars per million tokens, for model ids starting
+# with `model` (the longest match wins). They replace the built-in Anthropic
+# API prices, e.g. on Bedrock or Vertex, or price a model Stithy doesn't know.
+# [[prices]]
+# model = "us.anthropic.claude-sonnet"
+# input = 3.30
+# output = 16.50
+# cache_read = 0.33   # optional; a tenth of the input price when left out
+
+# Notification emails (see docs/deploy.md, Notifications). By SMTP:
+# [email]
+# from = "Stithy <stithy@example.com>"
+# smtp_host = "mail.example.com"
+# smtp_user = "stithy"
+# smtp_password_file = "/etc/stithy/smtp-password"
+# Or through the local mail system: transport = "sendmail"
+
+# Create the first admin from a password file on first start, or run
+#   echo 'a long password' | sudo -u stithy stithyd user add admin --admin
+# [bootstrap_admin]
+# username = "admin"
+# password_file = "/etc/stithy/admin-password"
+

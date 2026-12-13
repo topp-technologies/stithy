@@ -1,0 +1,18 @@
+[package]
+name = "fixture-app"
+description = "A test app plugin: its tables, SQL, transactions, timers, events, hooks, the API and acting as people"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+serde_json = "1"
+wit-bindgen.workspace = true
+
+[lints]
+workspace = true

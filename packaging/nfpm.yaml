@@ -1,0 +1,65 @@
+# An RPM (-p rpm) or a Debian package (-p deb). Build with: install -Dm0755 <static stithyd> dist/stithyd && VERSION=0.1.0 ARCH=amd64 nfpm package -p rpm -f packaging/nfpm.yaml
+name: stithy
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+release: 1
+maintainer: Stithy maintainers
+description: Web control plane for terminal coding agents (Claude Code, pi).
+homepage: https://github.com/topp-technologies/stithy
+license: Apache-2.0
+depends:
+  - tmux
+  - git
+  - shadow-utils
+  # The agents' sandbox.
+  - bubblewrap
+recommends:
+  - openssh-server
+contents:
+  - src: dist/stithyd
+    dst: /usr/bin/stithyd
+    file_info:
+      mode: 0755
+  # The local copy of the catalog: a new server installs the default set from it.
+  - src: dist/catalog
+    dst: /usr/share/stithy/catalog
+    type: tree
+  - src: packaging/systemd/stithy.service
+    dst: /usr/lib/systemd/system/stithy.service
+  - src: packaging/sysusers.conf
+    dst: /usr/lib/sysusers.d/stithy.conf
+  - src: packaging/config.toml
+    dst: /etc/stithy/config.toml
+    type: config|noreplace
+    file_info:
+      mode: 0640
+  # The runner on the server itself, as stithy-runner.
+  - src: packaging/systemd/stithy-runner.service
+    dst: /usr/lib/systemd/system/stithy-runner.service
+  # A person's runner, as a user service of theirs.
+  - src: packaging/systemd/user/stithy-runner.service
+    dst: /usr/lib/systemd/user/stithy-runner.service
+  - src: LICENSE
+    dst: /usr/share/licenses/stithy/LICENSE
+  - src: NOTICE
+    dst: /usr/share/licenses/stithy/NOTICE
+  - src: LICENSE-MIT
+    dst: /usr/share/licenses/stithy/LICENSE-MIT
+  - src: THIRD-PARTY-LICENSES
+    dst: /usr/share/licenses/stithy/THIRD-PARTY-LICENSES
+  - dst: /var/lib/stithy
+    type: dir
+    file_info:
+      mode: 0750
+# The Debian package (Debian, Ubuntu): useradd is in `passwd` there.
+overrides:
+  deb:
+    depends:
+      - tmux
+      - git
+      - passwd
+      - bubblewrap
+scripts:
+  postinstall: packaging/scripts/postinstall.sh
+  preremove: packaging/scripts/preremove.sh

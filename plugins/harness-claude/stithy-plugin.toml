@@ -1,0 +1,10 @@
+id = "harness-claude"
+name = "Claude Code"
+version = "1.2.0"
+description = "Anthropic's coding agent in the terminal."
+author = "Stithy"
+harness = true
+
+[permissions]
+programs = ["claude"]
+files = ["$CLAUDE_CONFIG_DIR", "~/.claude", "~/.claude.json"]

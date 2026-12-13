@@ -1,0 +1,3 @@
+#!/bin/sh
+# Stand-in for Claude Code in the browser tests, found first on the daemon's PATH.
+exec node "$(dirname "$0")/fake-claude.mjs" "$@"

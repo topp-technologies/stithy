@@ -1,0 +1,15 @@
+body { padding: 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.canvas { flex: 1 1 320px; min-width: 0; max-height: 75vh; overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
+.panel { flex: 1 1 240px; max-width: 100%; }
+@media (min-width: 700px) { .panel { flex: 0 0 280px; } }
+.node { cursor: pointer; }
+.node rect.box { fill: var(--stithy-surface-2); stroke-width: 1.5; }
+.node:focus-visible rect.box, .node.sel rect.box { stroke: var(--stithy-fg); stroke-width: 3; }
+.node text { font: 12px var(--stithy-font); pointer-events: none; }
+.node text.title { fill: var(--stithy-fg); font-weight: 600; }
+.node text.state { fill: var(--stithy-muted); }
+.node.dim { opacity: 0.45; }
+.edge { stroke: var(--stithy-line-strong); stroke-width: 1.5; fill: none; }

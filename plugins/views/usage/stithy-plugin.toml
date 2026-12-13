@@ -1,0 +1,26 @@
+id = "usage"
+name = "Usage"
+version = "1.0.0"
+description = "What agents used and cost, at API prices: per project by day, column, task, label, person and model; per task by step and agent; across your projects."
+author = "Stithy"
+category = "insight"
+
+[[views]]
+id = "project"
+name = "Usage"
+place = "page"
+icon = "chart"
+
+[[views]]
+id = "task"
+name = "Usage"
+place = "task"
+
+[[views]]
+id = "across"
+name = "Usage"
+place = "home"
+icon = "chart"
+
+[permissions]
+api = ["tasks.read", "agents.read", "people.read"]

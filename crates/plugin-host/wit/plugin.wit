@@ -1,0 +1,517 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0 (Copyright 2026 Thomas Topp)
+package stithy:plugin@0.1.0;
+
+/// A plugin's log lines, kept in the plugin's log (always linked).
+interface log {
+    enum level { debug, info, warn, error }
+    log: func(level: level, message: string);
+}
+
+/// Host functions the host's own tests use; never linked for real plugins.
+interface probe {
+    /// Returns "poked", or panics inside the host when `panic` is set.
+    poke: func(panic: bool) -> string;
+}
+
+/// The plugin's own keys and values, kept by Stithy, up to the granted size
+/// (linked when the plugin asks for storage and it is granted).
+interface storage {
+    get: func(key: string) -> option<list<u8>>;
+    /// Fails when the plugin would hold more than it was granted.
+    set: func(key: string, value: list<u8>) -> result<_, string>;
+    delete: func(key: string);
+}
+
+/// HTTP requests, made by Stithy to the hosts the plugin was granted (also
+/// after each redirect); addresses in private networks only when granted.
+interface http {
+    record request {
+        method: string,
+        url: string,
+        headers: list<tuple<string, string>>,
+        body: option<list<u8>>,
+    }
+    record response {
+        status: u16,
+        headers: list<tuple<string, string>>,
+        body: list<u8>,
+    }
+    fetch: func(request: request) -> result<response, string>;
+}
+
+/// Stithy's API (its paths without `/api`, as the web app uses them), as
+/// the person a view's call is for, within the parts of it the plugin was
+/// allowed (linked when it asks for any).
+interface api {
+    record response {
+        status: u16,
+        /// JSON, as the API answers.
+        body: string,
+    }
+    /// `method` is GET, POST, PUT, PATCH or DELETE; `body` JSON. A refusal
+    /// is a response (403, 404…); an error, a request that couldn't be made.
+    request: func(method: string, path: string, body: option<string>) -> result<response, string>;
+}
+
+/// What a step or gate is asked about.
+interface flow {
+    record context {
+        /// The project's name.
+        project: string,
+        /// What started the chain, and what the step before passed on.
+        input: string,
+        output: option<string>,
+        /// Every value templates have: `task.title`, `doc.summary`, `date`…
+        values: list<tuple<string, string>>,
+    }
+    /// How a step ended: `done`, `failed`, or one of its kind's ways; its
+    /// output goes on as the next step's `{{output}}`.
+    record step-end {
+        outcome: string,
+        output: option<string>,
+    }
+    record gate-answer {
+        passed: bool,
+        /// It couldn't tell: refused, unless the gate lets the task through.
+        unsure: bool,
+        reason: option<string>,
+    }
+}
+
+/// The tests' plugin (plugins/fixtures/basic): one entry point whose input picks
+/// what it does (echo, trap, spin, alloc, panic-host).
+world fixture {
+    import log;
+    import probe;
+    export run: func(input: string) -> result<string, string>;
+}
+
+/// A plugin that brings kinds of node: steps and gates. `kind` is the kind's
+/// id in its manifest (without the plugin's), `config` the node's settings as
+/// JSON, its texts already filled in.
+world block {
+    import log;
+    import storage;
+    import http;
+    use flow.{context, step-end, gate-answer};
+    export run-step: func(kind: string, config: string, context: context) -> result<step-end, string>;
+    export judge-gate: func(kind: string, config: string, context: context) -> result<gate-answer, string>;
+}
+
+/// The account a harness's agents run as, reached through the session's runner
+/// (as the agent's own user on a server with accounts): its variables, its
+/// programs and its files. Values of Stithy's core types are JSON.
+interface account {
+    /// The account's variables that say where things are (HOME, XDG_*, the
+    /// harnesses' own).
+    env: func() -> list<tuple<string, string>>;
+    /// A program on the account's PATH.
+    find-program: func(name: string) -> option<string>;
+    /// Runs a program as the account: `run` is a ProgramRun, the answer a ProgramOutput.
+    run-program: func(run: string) -> result<string, string>;
+    /// A text file; none when it is missing or longer than `max-bytes`.
+    read-file: func(path: string, max-bytes: u64) -> result<option<string>, string>;
+    /// The names in a directory, sorted; empty when it is missing.
+    list-dir: func(path: string) -> result<list<string>, string>;
+}
+
+/// A harness's translation between Stithy's chat, which speaks the Agent
+/// Client Protocol (JSON-RPC, one message per line), and its agent's own
+/// protocol. `stithyd acp-bridge` keeps one translator per session
+/// for as long as the agent runs, between the session's holder and the agent.
+/// It calls nothing of the host's: what it knows comes in its lines.
+interface bridge {
+    /// Lines for either side, in order.
+    record said {
+        to-agent: list<string>,
+        to-client: list<string>,
+    }
+
+    resource translator {
+        /// `config` is what the harness's launch put in its LaunchSpec's
+        /// `bridge`; an error when the harness has no bridge.
+        open: static func(config: string) -> result<translator, string>;
+        /// A line from Stithy (ACP).
+        client-said: func(line: string) -> said;
+        /// A line from the agent.
+        agent-said: func(line: string) -> said;
+    }
+}
+
+/// What `stithyd acp-bridge` uses of a harness plugin.
+world chat-bridge {
+    export bridge;
+}
+
+/// A coding agent's harness (Claude Code, pi, …): how to start it, how to read
+/// what its hooks report, and its conversations. Values of Stithy's core types
+/// cross as JSON (`crates/core/src/harness.rs`); `HarnessAdapter` there says
+/// what each call means.
+world harness {
+    import log;
+    import account;
+    /// A HarnessDescriptor.
+    export describe: func() -> string;
+    /// Files of Stithy's the harness loads (name, content), put next to each other before it starts.
+    export assets: func() -> list<tuple<string, string>>;
+    /// A LaunchRequest in, a LaunchSpec out.
+    export launch: func(request: string) -> string;
+    /// A hook's payload in, a list of AgentSignal out.
+    export interpret: func(payload: string) -> string;
+    /// A list of ModelInfo.
+    export models: func() -> string;
+    /// SandboxPaths.
+    export sandbox-paths: func() -> string;
+    /// An operation of a capability its descriptor lists (`screen`,
+    /// `transcripts`, `subagents`, `hooks`, `waits`: `transcripts.parse`,
+    /// `hooks.reply`…, as `ops` in `crates/core/src/harness.rs` says) with
+    /// its request; the answer is JSON (`null` for none), the error the
+    /// harness's own failure. Stithy asks only for operations of capabilities
+    /// it lists.
+    export call: func(op: string, request: string) -> result<string, string>;
+}
+
+/// A harness that also brings its chat's translator, for an agent
+/// that speaks a protocol of its own: what the SDK builds. Stithy loads any
+/// `harness`; only one with `bridge` can run its agent behind the translator.
+world harness-with-bridge {
+    include harness;
+    export bridge;
+}
+
+/// An issue tracker or forge (Jira, GitHub, GitLab…), asked by Stithy's
+/// imports, pull request watcher and knowledge. The manifest says which
+/// tracker it is (`tracker = "github"`); each call carries the source and its
+/// credentials. Values of Stithy's core types are JSON
+/// (`crates/core/src/import.rs`, `Importer` says what each operation means).
+world tracker {
+    import log;
+    import http;
+    /// An operation by name (`check`, `fetch`, `items`, `comments`,
+    /// `set_status`…, as `Importer`'s methods; `pages.check` and
+    /// `pages.page` for a tracker whose manifest has `[tracker.pages]`) with
+    /// its request; the error is the tracker's message for people.
+    export call: func(op: string, request: string) -> result<string, string>;
+}
+
+/// A notification channel (Slack, Matrix, a pager…): Stithy hands it what
+/// push shows, for a person who turned it on, with that person's settings
+/// for it (its manifest's `[channel]` fields), both JSON.
+world channel {
+    import log;
+    import http;
+    /// Sends `notice` (`{title, body, url, tag, urgent}`); the error is the
+    /// channel's message for people.
+    export send: func(notice: string, settings: string) -> result<_, string>;
+}
+
+/// Tools for coding agents, offered beside Stithy's own. `call` runs the
+/// manifest's tool `tool` with the agent's arguments (JSON) and where it is
+/// called from (JSON: `project`, `task` with its `id` and `title` if the
+/// session works on one, `session`, the session's number); its answer is what
+/// the agent reads, an error what the agent is told went wrong.
+world tool {
+    import log;
+    import storage;
+    import http;
+    export call: func(tool: string, args: string, context: string) -> result<string, string>;
+}
+
+/// What a plugin's views do on the server: `handle` answers the call
+/// `name` a view makes, with its arguments (JSON) and where it is called
+/// from (JSON: `project`, `task` on a task's tab, `view`, and `viewer`
+/// with the `username` and `name` of the person looking). `api` reaches
+/// Stithy's API as that person, in that project. Its answer
+/// (JSON, or text) is what the view gets, an error what it is told went
+/// wrong. A plugin of kinds or tools may export it too, for its own views.
+world view {
+    import log;
+    import storage;
+    import http;
+    import api;
+    export handle: func(name: string, args: string, context: string) -> result<string, string>;
+}
+
+/// Stithy's API as a person who let the plugin act as them (Settings →
+/// Plugins), within what they let it and what it was allowed (`act_as`):
+/// for work no one is looking at, as on an event or a timer.
+interface people {
+    use api.{response};
+    /// `person` is the user's id, as events and the API give it.
+    request-as: func(person: string, method: string, path: string, body: option<string>) -> result<response, string>;
+    /// The ids of the groups a person is in (needs `people.read` in `api`).
+    groups: func(person: string) -> list<string>;
+    /// Whether a person owns the project (or is an admin), so sees all of it
+    /// (needs `people.read` in `api`).
+    manages: func(person: string, project: string) -> bool;
+}
+
+/// The tables the plugin's manifest declares, in the server's database
+/// (linked when it declares any). Rows are JSON objects with a text `id`;
+/// a filter is `{"column": value}` or `{"column": {"<": 3, "in": [..],
+/// "like": "a%", "null": true}}`; a query a filter as `where`, with `order`
+/// (`["created", "-score"]`), `limit` (100, at most 1000) and `offset`.
+interface tables {
+    /// The rows a query finds, as a JSON list.
+    find: func(table: string, query: string) -> result<string, string>;
+    count: func(table: string, filter: string) -> result<u64, string>;
+    /// Adds a row; its id (made when the row has none).
+    insert: func(table: string, row: string) -> result<string, string>;
+    /// Adds the row, or sets the columns it has of the row with its id.
+    upsert: func(table: string, row: string) -> result<string, string>;
+    /// Sets `set`'s columns of the rows `filter` matches: how many.
+    update: func(table: string, filter: string, set: string) -> result<u64, string>;
+    delete: func(table: string, filter: string) -> result<u64, string>;
+    /// Rows whose searched columns have any of the words of `text` (also as
+    /// a word's start), the best first; `query` filters and pages.
+    search: func(table: string, text: string, query: string) -> result<string, string>;
+}
+
+/// The plugin's own SQL on its own tables (linked when its manifest says
+/// `sql = true`): its tables are only its own, whatever it names; files,
+/// extensions and the database's admin functions are refused.
+interface sql {
+    /// `sqlite` or `postgres`: which SQL to send.
+    backend: func() -> string;
+    /// One statement with `$1…` parameters (a JSON list): its rows, as a
+    /// JSON list of objects.
+    query: func(statement: string, params: string) -> result<string, string>;
+    /// One statement: how many rows it changed.
+    execute: func(statement: string, params: string) -> result<u64, string>;
+}
+
+/// One transaction over its tables and SQL for the rest of the call (linked
+/// with either). A call that ends without `commit` rolls back.
+interface transaction {
+    begin: func() -> result<_, string>;
+    commit: func() -> result<_, string>;
+    rollback: func();
+}
+
+/// The plugin's timers: each calls it (`timer`, with its name and
+/// payload) when due, also once for a time missed while the server was
+/// down. Setting a name again moves it.
+interface timers {
+    /// Due once, at `at` (Unix seconds).
+    at: func(name: string, at: s64, payload: string) -> result<_, string>;
+    /// Due by `schedule` (5-field cron, in the server's time zone), again
+    /// and again.
+    every: func(name: string, schedule: string, payload: string) -> result<_, string>;
+    cancel: func(name: string);
+    /// When a timer is due next (Unix seconds): none when there is no such timer.
+    next: func(name: string) -> option<s64>;
+    /// The server's time zone (an IANA name such as `Europe/Berlin`).
+    zone: func() -> string;
+}
+
+/// The plugin's own hooks: the plugins that implement one answer it.
+interface hooks {
+    record answer {
+        plugin: string,
+        answer: result<string, string>,
+    }
+    /// Asks every running plugin that implements the hook `name` (JSON
+    /// request, JSON answers), by plugin id.
+    call: func(name: string, request: string) -> list<answer>;
+    /// Sends `plugin` one of its requests (its manifest's `[[requests]]`;
+    /// this plugin's `[[sends]]` names it): its answer (JSON), or why not.
+    send: func(plugin: string, name: string, request: string) -> result<string, string>;
+}
+
+/// What the server's config says for the plugin: `[plugin.<id>]` in
+/// stithyd.toml, or what the build gives one that comes with it.
+interface config {
+    /// As JSON; `{}` when nothing is set.
+    get: func() -> string;
+}
+
+/// Telling the plugin's own open views that something changed: they hear
+/// `{type: "plugin_changed", payload}` (`stithy.on("plugin_changed", …)`).
+interface views {
+    /// `project`: only views in that project; none: all of its views.
+    changed: func(project: option<string>, payload: string);
+}
+
+/// Reading through a project's connections (its trackers and the sites
+/// their plugins read pages of, such as Confluence), with their accounts
+/// (`connections = true`).
+interface connections {
+    /// An issue by its key or address: JSON (`{key, title, description,
+    /// labels, url, updated}`), as an import last synced it, else from its
+    /// tracker; none when the tracker says it isn't there; an error when no
+    /// connection serves it.
+    issue: func(project: string, reference: string, url: option<string>) -> result<option<string>, string>;
+    /// A page that needs signing in, from the project's site it is on (a
+    /// Confluence page): JSON (`{title, body, version}`, the body as the site
+    /// stores it), none when it is gone; an error when no site serves it.
+    page: func(project: string, url: string) -> result<option<string>, string>;
+}
+
+/// The project's MCP servers (its `.mcp.json`), called in the project's
+/// sandbox as a person's account or the server's (`mcp = true`).
+interface mcp {
+    /// The servers' names.
+    servers: func(project: string) -> result<list<string>, string>;
+    /// A server's tools, as `person`'s account: JSON `[{name, read_only}]`.
+    tools: func(project: string, person: option<string>, server: string) -> result<string, string>;
+    /// Calls `tool` of `server` with JSON `args`: what it answered, as text.
+    call: func(project: string, person: option<string>, server: string, tool: string, args: string) -> result<string, string>;
+}
+
+/// Which labels models may read (`public`, `internal`, `confidential`,
+/// `restricted`), by where they run, as the server is set up.
+interface labels {
+    /// The most open label anything may have here (an organisation's policy).
+    floor: func() -> string;
+    /// The most closed label `model` may read (none: a model in the cloud).
+    reads-up-to: func(model: option<string>) -> string;
+}
+
+/// A project's repository, read only (`repository = true`).
+interface repository {
+    /// A file at `rev` (a branch or commit; none: the base branch): none
+    /// when it isn't there.
+    file: func(project: string, rev: option<string>, path: string) -> result<option<string>, string>;
+    /// The commit `rev` is at (none: the base branch).
+    commit: func(project: string, rev: option<string>) -> result<option<string>, string>;
+    /// A task's working copy by its id: JSON `{path, branch, base, head}`
+    /// (`base`: where its branch left the base branch).
+    worktree: func(project: string, worktree: string) -> result<string, string>;
+    /// A file in a working copy as it is now: none when it isn't there.
+    worktree-file: func(project: string, worktree: string, path: string) -> result<option<string>, string>;
+    /// The files a working copy changed since `base`, committed or not.
+    changes: func(project: string, worktree: string) -> result<list<string>, string>;
+    /// The commit `branch` points at on `remote` (as `git ls-remote` tells):
+    /// none when there is no such branch.
+    remote-head: func(project: string, remote: string, branch: string) -> result<option<string>, string>;
+    /// The tags on `remote` with their commits.
+    remote-tags: func(project: string, remote: string) -> result<list<tuple<string, string>>, string>;
+    /// A branch's CI as the project's forge reports it, pending too: JSON
+    /// `{head, outcome, text}` (`outcome`: `pending`, `passed`, `failed`);
+    /// none without such a branch or a forge.
+    checks: func(project: string, branch: string) -> result<option<string>, string>;
+}
+
+
+/// Steps of the catalog (the kernel's kinds and other plugins'), run for a
+/// project as a person the way a workflow runs them on the board
+/// (`steps = true` in its permissions; each kind also needs its part of the
+/// API: a task `tasks.write`, an agent `agents.drive`, a command
+/// `code.write`). Running as someone else needs their delegation.
+interface steps {
+    /// Checks nodes of a flow (JSON `[node]`) for a project and seals the
+    /// secrets in their settings: the nodes to keep, or what is wrong.
+    prepare: func(project: string, nodes: string) -> result<string, string>;
+    /// Starts a step (a JSON node) as `person`, with `context`
+    /// `{input, output, task, values: {name: text}, env: {STITHY_…: text},
+    /// title, actor}`: its handle. How it ended comes as the op
+    /// `step-ended` `{handle, outcome, output, error, task, session, log,
+    /// cost_usd}`; an agent's step ends when its turn did.
+    start: func(project: string, person: string, node: string, context: string) -> result<string, string>;
+    /// A text with its placeholders filled as a step would fill it now
+    /// (`context` as for `start`; `{example: true}`: what only a run knows
+    /// in ‹angle quotes›).
+    fill: func(project: string, text: string, context: string) -> result<string, string>;
+    /// Stops a step that still runs (its agent stops); the plugin isn't told.
+    stop: func(handle: string);
+    /// How a running step goes: JSON `{session, cost_usd}`, its agent (the
+    /// session's id, none before it starts or without one) and what it spent
+    /// so far, in US dollars at API prices; none when the step isn't
+    /// running.
+    progress: func(handle: string) -> option<string>;
+}
+
+/// Telling people that something needs them (`needs = true`): it shows
+/// among their needs and, as they chose, by mail and push.
+interface needs {
+    /// `need`: `{title, text, link, task?, to?: [person]}` (`link`: a path
+    /// in Stithy; without `to`, the task's assignee hears of it, else
+    /// everyone in the project, as of Stithy's own). The same `key` again
+    /// replaces it.
+    raise: func(project: string, key: string, need: string) -> result<_, string>;
+    /// It no longer needs them.
+    resolve: func(key: string);
+}
+
+/// Pausing agents (`holds = true`): a project's, a task's or a person's
+/// (in a project, or anywhere), until the plugin lets them go on. Running
+/// ones stop and are noted on their task; new ones don't start; when
+/// nothing holds them any more, those it stopped go on by themselves.
+interface holds {
+    /// `hold`: `{project?, task?, person?, reason, action?: {label, view}}`
+    /// (ids; `reason` for people; `action`: one of the plugin's views a
+    /// person may open about it, in a dialog). The same `key` again
+    /// replaces it.
+    set: func(key: string, hold: string) -> result<_, string>;
+    /// Lets them go on.
+    clear: func(key: string);
+    /// Its holds, as JSON: `[{key, project, task, person, reason, action, set_at}]`.
+    mine: func() -> string;
+}
+
+/// Sending e-mail (`mail = true`), the way the server sends its own
+/// (its `[email]` settings: the sender, SMTP or sendmail).
+interface mail {
+    /// `message`: `{to, subject, text, html?}`. Fails when the server sends
+    /// no e-mail; the error is what went wrong, for people.
+    send: func(message: string) -> result<_, string>;
+}
+
+/// What agents used, summed at API prices (needs `agents.read` in `api`).
+interface usage {
+    /// `filter`: `{project?, task?, person?, since?}` (ids; `since` in unix
+    /// seconds): a task's over its life, a person's (in a project, or
+    /// anywhere) or a project's since then. JSON: `{cost_usd, input,
+    /// output, cache_read, cache_write}`.
+    sum: func(filter: string) -> result<string, string>;
+}
+
+/// A long-lived plugin: what it is called for is one `call` by
+/// `op` with a JSON request, answered with JSON:
+///
+/// - `event`: `{name, project, payload}`, what its `events` tell it of;
+/// - `timer`: `{name, payload}`, one of its timers due;
+/// - `webhook`: `{name, method, path, query, headers, body}` (body as text),
+///   a request to `/api/plugins/<id>/hooks/<name>[/<path>]`; it answers
+///   `{status, body, headers}`;
+/// - `agent-context`: `{project, task, person, model, max_label}`, the
+///   text to add to what an agent starts with (`""` for nothing);
+/// - `hook`: `{plugin, hook, request}`, another plugin's hook it implements;
+/// - `request`: `{from, name, request, person}`, another plugin's request it offers;
+/// - `step-ended`: how a step it started (`steps.start`) ended;
+/// - `run-step` and `judge-gate`: `{kind, config, context}`, its steps and
+///   gates (answers as `flow`'s `step-end` and `gate-answer` in JSON);
+/// - `tool`: `{tool, args, context}`, an agent's call of its tool;
+/// - `view`: `{name, args, context}`, its views' calls;
+/// - `catalog-item`: `{category, project, name, item, person}`, an item of
+///   one of its `[[catalog]]` categories to add (from a catalog or the team
+///   library); it answers `{link}`;
+/// - `catalog-export`: `{category, id, person}`, one of its things as an
+///   item of the category, for the team library: `{name, summary, item}`.
+///
+/// `api` reaches Stithy's API as the person a call is for (a view's, a
+/// tool's), `people` as someone who let it act as them.
+world app {
+    import log;
+    import storage;
+    import http;
+    import api;
+    import people;
+    import tables;
+    import sql;
+    import transaction;
+    import timers;
+    import hooks;
+    import config;
+    import views;
+    import connections;
+    import mcp;
+    import labels;
+    import repository;
+    import steps;
+    import needs;
+    import holds;
+    import mail;
+    import usage;
+    export call: func(op: string, request: string) -> result<string, string>;
+}

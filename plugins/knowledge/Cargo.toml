@@ -1,0 +1,20 @@
+[package]
+name = "knowledge"
+description = "Knowledge: what a project's tasks learned, as short facts with their sources (comes with Stithy)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+sha2 = { version = "0.11", default-features = false }
+wit-bindgen.workspace = true
+
+[lints]
+workspace = true

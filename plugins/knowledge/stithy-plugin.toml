@@ -1,0 +1,176 @@
+id = "knowledge"
+name = "Knowledge"
+version = "1.2.0"
+description = "What a project's tasks learned, as short facts with their sources: agents propose them, people review them, and Stithy notices when a source changes."
+author = "Stithy"
+category = "knowledge"
+app = true
+
+# One fact a project knows. `label`: 0 public, 1 internal, 2 confidential, 3 restricted.
+[[tables]]
+name = "entries"
+columns = { project = "text", number = "int", title = "text", body = "text", category = "text", tags = "json", tag_words = "text", topic = "text", label = "int", state = "text", task = "text", author = "text", session = "text", model = "text", replaces = "text", superseded_by = "text", reviewed_by = "text", reviewed_at = "int", created_at = "int", updated_at = "int", uses = "int", last_used_at = "int", ended_at = "int", person = "text" }
+indexes = [["project", "state"], ["task"]]
+unique = [["project", "number"]]
+search = ["title", "body", "tag_words", "topic"]
+
+# Where an entry came from, in its order (`position`), with what a check found.
+[[tables]]
+name = "sources"
+columns = { project = "text", entry = "text", position = "int", kind = "text", reference = "text", url = "text", at_commit = "text", quote = "text", check_state = "text", checked_at = "int", fingerprint = "text", snapshot = "text", now_text = "text", checked_commit = "text", mcp = "json", note = "text" }
+indexes = [["entry"], ["project", "check_state"], ["checked_at"]]
+
+# Someone says an entry is wrong.
+[[tables]]
+name = "disputes"
+columns = { project = "text", entry = "text", number = "int", against = "text", against_number = "int", source = "json", reason = "text", raised_by = "text", created_at = "int", resolution = "text", resolved_by = "text", resolved_at = "int" }
+indexes = [["entry"], ["against"], ["project"]]
+
+# How a project's knowledge is written and handed to agents.
+[[tables]]
+name = "settings"
+columns = { project = "text", settings = "json" }
+unique = [["project"]]
+
+# Who an entry is limited to (none: every member of the project).
+[[tables]]
+name = "audience"
+columns = { project = "text", entry = "text", users = "json", groups = "json" }
+unique = [["entry"]]
+indexes = [["project"]]
+
+# Who reviews a project's proposals (none: every member).
+[[tables]]
+name = "reviewers"
+columns = { project = "text", users = "json", groups = "json" }
+unique = [["project"]]
+
+# An entry shared with another project, as a copy there that follows it.
+[[tables]]
+name = "shares"
+columns = { project = "text", entry = "text", number = "int", target = "text", copy = "text", copy_number = "int", follows = "text" }
+indexes = [["entry"], ["copy"], ["project"], ["target"]]
+
+# Entries handed to agents: by whom, for which task, to which model.
+[[tables]]
+name = "reads"
+columns = { project = "text", entry = "text", number = "int", task = "text", person = "text", model = "text", how = "text", at = "int" }
+indexes = [["project", "at"], ["at"]]
+
+# What another plugin may add to knowledge: each gets JSON and answers JSON,
+# or refuses with an error. Knowledge answers them first for a team: who
+# sees an entry, who reviews, shared copies, the record of reads.
+[[hooks]]
+name = "allowed"
+description = "Which of these entries a reader may see: {project, person, entries: [id]} → [id] (those limited to others left out)."
+
+[[hooks]]
+name = "may_review"
+description = "Whether a person may accept and reject the project's proposals: {project, person} → null, or an error saying why not."
+
+[[hooks]]
+name = "may_edit"
+description = "Whether a person may change an entry: {project, entry} → null, or an error saying why not (a shared copy follows its entry)."
+
+[[hooks]]
+name = "read"
+description = "Entries handed to an agent: {project, task, person, model, entries: [{id, number, label}], how: list|search|get}."
+
+[[hooks]]
+name = "check"
+description = "An entry before it is kept: {project, entry: {title, body, category, tags, topic, sources}} → null, or an error refusing it (a secret in it)."
+
+[[hooks]]
+name = "changed"
+description = "An entry changed: {project, entry} → null, or {follow: [id]}: entries (copies elsewhere) that take its text, label and end."
+
+[[hooks]]
+name = "panels"
+description = "What another plugin adds to entries as the list shows them: {project, person, actor, manages, entries: [{id, number, state, author}]} (actor: user:<name>, as an author) → {<id>: [item]}. An item is a line, {title, text, link?} (link: a path in Stithy), or a button, {button, open}; a line or a button with open: {view, at, title} opens that view of the plugin's own (of the place dialog) in Stithy's dialog."
+
+[[hooks]]
+name = "filters"
+description = "Filters another plugin offers the list beside its states: {project, person, actor, manages} → [{id, name, entries: [id]}], the entries each lets through."
+
+# What other plugins may ask of knowledge (`hooks.send`), as the person of their call.
+[[requests]]
+name = "entries"
+description = "Entries by id, those the person may see: {ids: [id]} → [{id, project, number, title, state, author, label}]."
+
+[[requests]]
+name = "copy"
+description = "An accepted copy of an accepted entry in another project: {entry, project, follows: \"K3 of todo-cli\", by: \"user:ana\"} → {id, number}."
+
+[[requests]]
+name = "forget_ended"
+description = "Removes entries that ended (replaced, no longer true, rejected) before a time: {before} → how many."
+
+[[tools]]
+name = "search"
+description = "Search the project's knowledge: facts earlier tasks learned, each with its sources. By words (any of them, or their start), a category or a tag; the best matches first, with the start of each text. Read an entry in full with knowledge_get before relying on it."
+input = { type = "object", properties = { query = { type = "string", description = "Words to look for" }, category = { type = "string" }, tag = { type = "string" }, topic = { type = "string" } } }
+
+[[tools]]
+name = "get"
+description = "Read entries of the project's knowledge in full: their text, sources (and whether those changed since), disputes. By number (K12 is 12), up to 10, or a whole topic."
+input = { type = "object", properties = { numbers = { type = "array", items = { type = "integer" }, description = "e.g. [3, 12]" }, topic = { type = "string", description = "All entries of a topic" } } }
+
+[[tools]]
+name = "propose"
+description = "Propose a fact for the project's knowledge, so later tasks know it: one fact, in the project's words, with where it came from. This task's agents use it at once; a person reviews it before other tasks do. To correct an accepted entry, give its number in `replaces`."
+input = { type = "object", properties = { title = { type = "string", description = "The fact in a line" }, body = { type = "string", description = "The fact, in a few sentences (Markdown)" }, category = { type = "string" }, tags = { type = "array", items = { type = "string" } }, topic = { type = "string", description = "A feature or area entries belong to" }, label = { type = "string", enum = ["public", "internal", "confidential", "restricted"], description = "Which models may read it; the project's default when not given" }, sources = { type = "array", items = { type = "object", properties = { kind = { type = "string", enum = ["code", "url", "issue", "file", "answer", "mcp"], description = "code: a file of the repository (path or path:lines); url: a page; issue: a tracker's issue; file: one attached to the task; answer: what the user said; mcp: an MCP tool you called (its name)" }, ref = { type = "string" }, url = { type = "string" }, quote = { type = "string", description = "The words the fact rests on, short" } }, required = ["kind", "ref"] } }, replaces = { type = "integer", description = "An accepted entry this corrects" }, new_anyway = { type = "boolean", description = "Similar entries were shown and this is a different fact" } }, required = ["title", "body", "category", "sources"] }
+
+[[tools]]
+name = "dispute"
+description = "Say that an entry of the project's knowledge is wrong: another entry, or a source as it is now (code, a page, an issue), says otherwise. Every agent sees it as disputed until a person settles it. To correct an entry yourself, propose the corrected one with `replaces` instead."
+input = { type = "object", properties = { number = { type = "integer", description = "The entry that is wrong (K12 is 12)" }, against = { type = "integer", description = "An entry that says otherwise" }, source = { type = "object", description = "A source that says otherwise", properties = { kind = { type = "string", enum = ["code", "url", "issue", "file", "answer", "mcp"] }, ref = { type = "string" }, url = { type = "string" }, quote = { type = "string" } }, required = ["kind", "ref"] }, reason = { type = "string", description = "What says otherwise, in a sentence or two" } }, required = ["number", "reason"] }
+
+[[views]]
+id = "entries"
+name = "Knowledge"
+place = "page"
+icon = "book"
+badge = "badge"
+# "K8" in a task's text or an agent's answer leads to that entry.
+links = "\\bK\\d{1,6}\\b"
+
+# What a task learned, in its details; all of it (the entries to review,
+# the branch's check, what its agents read) in a dialog (`?at=` the task).
+[[views]]
+id = "task"
+name = "Knowledge"
+place = "task_details"
+
+[[views]]
+id = "learned"
+name = "Knowledge of this task"
+place = "dialog"
+
+[[views]]
+id = "settings"
+name = "Knowledge"
+place = "project_settings"
+
+# An entry's audience and shares (`?at=` its id), and the project's lists.
+[[views]]
+id = "entry"
+name = "Who sees it, where it is shared"
+place = "dialog"
+
+# Reviewers and the record of reads.
+[[views]]
+id = "team"
+name = "Reviewers and reads"
+place = "project_settings"
+
+[permissions]
+database_kib = 262144
+# Pages a fact cites, wherever they are, also on the company's own network.
+http = ["*"]
+private_network = true
+events = ["question.answered", "project.removed"]
+agent_context = true
+connections = true
+mcp = true
+repository = true
+api = ["tasks.read", "agents.read", "people.read"]

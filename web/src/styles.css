@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/big-shoulders-stencil-display";
+/* Symbols JetBrains Mono lacks, which agents' terminals use (⏸ ⏵⏵, braille spinners). */
+@import "@fontsource/noto-sans-symbols-2";
+/* And ⎿, which Claude Code puts before each tool's result: in neither of the above. */
+@import "@fontsource/noto-sans-symbols/symbols-400.css";
+@import "./theme.css";

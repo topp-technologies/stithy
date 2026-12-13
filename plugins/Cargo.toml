@@ -1,0 +1,40 @@
+# Stithy's WebAssembly plugins: the built-in ones and the host's test fixtures.
+# A workspace of its own, built for wasm32-wasip2 by crates/plugin-dist/build.rs
+# (or by Nix, which hands the result over in STITHY_PLUGINS_DIST).
+[workspace]
+resolver = "3"
+members = ["automations", "budgets", "company-trackers", "workflow-health", "fixtures/*", "harness-*", "knowledge", "trackers", "tracker-*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+authors = ["Thomas Topp <dev@topp.cc>"]
+publish = false
+
+[workspace.dependencies]
+wit-bindgen = "0.64"
+stithy-core = { path = "../crates/core" }
+stithy-harness-adapters = { path = "harness-adapters" }
+stithy-harness-sdk = { path = "harness-sdk" }
+stithy-trackers = { path = "trackers" }
+stithy-tracker-sdk = { path = "tracker-sdk" }
+stithy-company-trackers = { path = "company-trackers" }
+anyhow = "1"
+async-trait = "0.1"
+futures = "0.3"
+serde = "1"
+serde_json = "1"
+
+[workspace.lints.rust]
+# The generated bindings need `unsafe`; they are allowed where they are generated.
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+codegen-units = 1

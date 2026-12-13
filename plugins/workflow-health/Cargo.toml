@@ -1,0 +1,19 @@
+[package]
+name = "workflow-health"
+description = "Workflow health: where tasks are held up, and an agent that reviews a workflow and proposes a change (comes with Stithy)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+serde_json.workspace = true
+stithy-core.workspace = true
+wit-bindgen.workspace = true
+
+[lints]
+workspace = true

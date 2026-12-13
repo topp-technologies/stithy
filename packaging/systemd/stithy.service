@@ -1,0 +1,25 @@
+[Unit]
+Description=Stithy daemon
+Documentation=https://github.com/topp-technologies/stithy
+After=network.target
+
+[Service]
+Type=simple
+User=stithy
+Group=stithy
+Environment=HOME=/var/lib/stithy
+ExecStart=/usr/bin/stithyd serve --config /etc/stithy/config.toml
+Restart=on-failure
+RestartSec=2
+StateDirectory=stithy
+StateDirectoryMode=0750
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

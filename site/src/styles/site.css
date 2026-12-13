@@ -1,0 +1,953 @@
+/* The website's own pages in the app's look ("Forge"): web/src/styles.css has the same tokens. */
+
+:root {
+  color-scheme: dark;
+  --bg: #14120f;
+  --surface: #1d1a16;
+  --surface-2: #26211b;
+  --line: #2b2620;
+  --line-strong: #3a332a;
+  --fg: #ece6dc;
+  --fg-2: #d8d0c3;
+  --muted: #b0a698;
+  --subtle: #948a7c;
+  --accent: #ff7a2f;
+  --accent-soft: #3a2414;
+  --accent-text: #ffb98a;
+  --on-accent: #1b0e04;
+  --sans: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* A link to a section doesn't hide its heading under the top bar. */
+  scroll-padding-top: 80px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--accent-text);
+}
+
+a:hover {
+  color: #ffd2b3;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+}
+
+img,
+video {
+  max-width: 100%;
+  display: block;
+}
+
+.wrap {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+@media (max-width: 640px) {
+  .wrap {
+    padding: 0 16px;
+  }
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip:focus {
+  left: 16px;
+  top: 16px;
+  z-index: 10;
+  background: var(--surface);
+  padding: 8px 12px;
+}
+
+/* Top bar and footer */
+
+.top {
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: rgba(20, 18, 15, 0.92);
+  backdrop-filter: blur(8px);
+}
+
+.top-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 64px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.wordmark {
+  font-family: "Big Shoulders Stencil Display Variable", var(--sans);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  flex: 1;
+  font-size: 15px;
+}
+
+.nav a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.nav a:hover,
+.nav a[aria-current="page"] {
+  color: var(--fg);
+}
+
+/* The GitHub mark, beside Get started (on a phone, beside the menu button). */
+.github {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 -14px 0 auto;
+  color: var(--muted);
+}
+
+.github:hover {
+  color: var(--fg);
+}
+
+.menu,
+.phone-only {
+  display: none !important;
+}
+
+/* On a phone, one line (the mark, Get started, the menu button) that stays at
+   the top; the links open from the menu below it. */
+@media (max-width: 640px) {
+  .top-row {
+    position: relative;
+    flex-wrap: nowrap;
+    gap: 12px;
+    min-height: 60px;
+  }
+
+  .wide-only {
+    display: none !important;
+  }
+
+  .github {
+    margin-right: 0;
+  }
+
+  .menu {
+    display: grid !important;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--fg);
+    cursor: pointer;
+  }
+
+  .nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0;
+    padding: 8px 16px 16px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    font-size: 18px;
+  }
+
+  .top.open {
+    background: var(--bg);
+  }
+
+  .top.open .nav {
+    display: flex;
+  }
+
+  .nav a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    color: var(--fg-2);
+  }
+
+  .nav .button {
+    display: flex !important;
+    justify-content: center;
+    margin-top: 12px;
+    color: var(--on-accent);
+  }
+}
+
+.foot {
+  border-top: 1px solid var(--line);
+  margin-top: 40px;
+}
+
+.foot-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding-top: 28px;
+  padding-bottom: 28px;
+  color: var(--subtle);
+  font-size: 14px;
+}
+
+.foot-row a {
+  color: var(--muted);
+}
+
+.grow {
+  flex: 1;
+}
+
+/* Buttons */
+
+.button {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  color: var(--fg);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 16px;
+}
+
+.button:hover {
+  color: var(--fg);
+  border-color: var(--subtle);
+}
+
+.button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.button.primary:hover {
+  background: #ff8c4a;
+  color: var(--on-accent);
+}
+
+.button.small {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 15px;
+  border-radius: 8px;
+}
+
+/* Sections */
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.lead {
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.hero {
+  padding-top: 96px;
+  padding-bottom: 40px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(40px, 6.5vw, 66px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  max-width: 14em;
+}
+
+.hero .lead {
+  margin: 0;
+  max-width: 36em;
+  font-size: 20px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+.film {
+  margin: 24px auto 0;
+}
+
+.frame {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+}
+
+.frame video,
+.frame img {
+  width: 100%;
+  height: auto;
+}
+
+figcaption {
+  padding-top: 14px;
+  font-size: 14px;
+  color: var(--subtle);
+  text-align: center;
+}
+
+.features {
+  display: flex;
+  flex-direction: column;
+  gap: 112px;
+  padding-top: 112px;
+}
+
+.feature {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px 48px;
+  align-items: center;
+}
+
+.feature.flip {
+  flex-direction: row-reverse;
+}
+
+/* Text above, pictures across the width: for more than one picture. */
+.feature.wide {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* Each as tall as its content: a column flexbox would squeeze the pictures. */
+.feature.wide > * {
+  flex: none;
+}
+
+.feature.wide .text {
+  flex: none;
+  max-width: 44em;
+}
+
+.feature .text {
+  flex: 1 1 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Beside a picture, the text stays slim so the picture is shown large. */
+@media (min-width: 900px) {
+  .feature:not(.wide) .text {
+    max-width: 340px;
+  }
+}
+
+.feature:not(.wide) .shot {
+  flex: 999 1 560px;
+  min-width: 0;
+}
+
+.feature h2,
+.block h2 {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 38px);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.feature p {
+  margin: 0;
+}
+
+/* The board's views: buttons that switch text and picture. The pictures take turns in one frame. */
+.view-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  align-self: flex-start;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.view-tabs button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  white-space: nowrap;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.view-tabs button:hover {
+  color: var(--fg);
+}
+
+.view-tabs button[aria-selected="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.view-tabs button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.view-text {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* The texts take turns in one place, as high as the longest, so nothing moves when they switch. */
+.view-texts {
+  display: grid;
+}
+
+.view-text {
+  grid-area: 1 / 1;
+}
+
+.view-text[hidden] {
+  display: flex;
+  visibility: hidden;
+}
+
+.view-shots {
+  display: grid;
+}
+
+/* Only while the section stays in place (below). */
+.views-cover {
+  display: none;
+}
+
+/* The short line about a view: in place of the long text where the section is held on a small
+   screen. */
+.view-short {
+  display: none;
+}
+
+.view-shots img {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.view-shots img.on {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-shots img {
+    transition: none;
+  }
+}
+
+/* The section stays in place while the page scrolls one step per view past it (the page script
+   switches them), on any window high enough for it. A very low one (a phone on its side) has the
+   buttons alone. */
+@media (min-height: 420px) {
+  /* The run it stays in place for: content, not padding, which a sticky element can't enter. */
+  .views::after {
+    content: "";
+    display: block;
+    height: 150vh;
+  }
+
+  /* Centred in the window below the site's header (64px and its line) while it stays, and only
+     as high as its content, so it adds no space around it (the page script measures --stick-h).
+     The picture is no higher than that space, so nothing is hidden. */
+  .views-stick {
+    position: sticky;
+    top: calc(65px + max(12px, (100vh - 65px - var(--stick-h, 640px)) / 2));
+    z-index: 2;
+  }
+
+  /* While it stays, a layer in the page's colour covers the window around it, so the sections
+     next to it don't slide past at its edges. It fades in as the section arrives and out as it
+     leaves (the page script sets its opacity), so they can stay at the usual distance. */
+  .views-cover {
+    display: block;
+    position: fixed;
+    inset: 65px 0 0;
+    z-index: 1;
+    background: var(--bg);
+    pointer-events: none;
+    opacity: 0;
+  }
+}
+
+/* On a wide window: the text beside the picture, which is no higher than the window. */
+@media (min-width: 900px) and (min-height: 420px) {
+  .views .view-shots {
+    flex: 1 1 0;
+    max-width: calc((100vh - 65px - 48px) * 2360 / 1920);
+    margin-left: auto;
+  }
+}
+
+/* Where the long text doesn't fit beside or above the picture while held (a narrow window, or
+   one lower than the text): a short line about the view in its place. */
+@media (max-width: 899px) and (min-height: 420px), (max-height: 679px) and (min-height: 420px) {
+  .view-long {
+    display: none;
+  }
+
+  .view-short {
+    display: block;
+  }
+
+  .view-text {
+    gap: 6px;
+  }
+}
+
+/* On a narrow window, held: the heading, the buttons and the short line above the whole picture,
+   scaled to the space left (the page script measures the text's height, --text-h). */
+@media (max-width: 899px) and (min-height: 420px) {
+  .views-stick {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .views-stick .text {
+    flex: none;
+    gap: 10px;
+  }
+
+  .views-stick h2 {
+    font-size: clamp(24px, 6vw, 30px);
+  }
+
+  /* More specific than .feature:not(.wide) .shot, whose 560px base would be a height here. */
+  .views .views-stick .view-shots {
+    flex: none;
+    width: min(100%, calc((100vh - 65px - 24px - var(--text-h, 230px)) * 2360 / 1920));
+    margin-inline: auto;
+  }
+}
+
+/* Side by side only where each is still large enough to read. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 700px), 1fr));
+  gap: 16px;
+}
+
+/* Five in a row on a desktop, one after another on a phone. A flexbox: a grid's rows came out too short for frames with an aspect ratio. */
+.phones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.phones .frame {
+  flex: 1 1 160px;
+  aspect-ratio: 390 / 700;
+}
+
+.phones .frame img {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.phones .frame {
+  border-radius: 28px;
+  border-width: 6px;
+  border-color: var(--line);
+}
+
+/* On a phone, a desktop screenshot shrunk to the screen's width can't be
+   read: it keeps three quarters of the app's size and runs off the right
+   edge of the screen, cut there (the page script shifts it to where its
+   section looks). A picture with one of its own for a phone (.whole) shows
+   whole. */
+@media (max-width: 640px) {
+  .shot.frame:not(.whole),
+  .pair .frame {
+    overflow: hidden;
+    margin-right: -16px;
+    border-right: 0;
+    border-radius: 14px 0 0 14px;
+  }
+
+  .shot.frame:not(.whole) img,
+  .pair .frame img {
+    width: calc(var(--w, 1180px) * 0.75);
+    max-width: none;
+  }
+}
+
+/* On a phone, two side by side would show each at under half its size: one
+   after another instead, each nearly as wide as the screen, to swipe through. */
+@media (max-width: 640px) {
+  .phones {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin-inline: -16px;
+    padding: 4px 16px 12px;
+    scroll-padding-inline: 16px;
+  }
+
+  .phones .frame {
+    flex: 0 0 78%;
+    scroll-snap-align: start;
+  }
+}
+
+.block {
+  padding-top: 112px;
+}
+
+.block > p.lead {
+  margin: 12px 0 28px;
+  max-width: 40em;
+}
+
+/* Get started */
+
+.platforms {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.platforms li + li {
+  border-top: 1px solid var(--line);
+}
+
+.platforms a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+  padding: 20px 22px;
+  text-decoration: none;
+  color: var(--fg);
+}
+
+.platforms a:hover {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+
+.platforms .name {
+  flex: 0 0 220px;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.platforms .what {
+  flex: 1 1 300px;
+  color: var(--subtle);
+}
+
+.platforms .go {
+  color: var(--accent-text);
+}
+
+/* The recording is its own pause button: pause or play shows in the middle
+   on hover or keyboard focus. */
+.film .frame {
+  position: relative;
+}
+
+.pause {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.pause svg {
+  grid-area: 1 / 1;
+  width: 56px;
+  height: 56px;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.7));
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.pause .icon-play,
+.pause.paused .icon-pause {
+  display: none;
+}
+
+.pause.paused .icon-play {
+  display: block;
+}
+
+.pause:hover svg,
+.pause:focus-visible svg {
+  opacity: 1;
+}
+
+.pause:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 14px;
+}
+
+/* The bar along the recording's bottom: play, a timeline, the time. Shown while the pointer is on
+   the recording, while it is paused or the bar has focus, and always where there is no pointer. */
+.film-bar {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 28px 16px 12px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.72));
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.film .frame:hover .film-bar,
+.film-bar.paused,
+.film-bar:focus-within {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .film-bar {
+    opacity: 1;
+  }
+}
+
+/* On a phone the recording is small: the bar goes below it, not over it. */
+@media (max-width: 640px) {
+  .film-bar {
+    position: static;
+    gap: 8px;
+    padding: 4px 10px 4px 4px;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    opacity: 1;
+  }
+
+  .film-time {
+    font-size: 12px;
+  }
+}
+
+.film-bar[hidden] {
+  display: none;
+}
+
+.film-play {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.film-play .icon-play,
+.film-play.paused .icon-pause {
+  display: none;
+}
+
+.film-play.paused .icon-play {
+  display: block;
+}
+
+.film-play:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.film-play:focus-visible,
+.film-seek:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The timeline: ember up to where the recording is, a round handle. */
+.film-seek {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  appearance: none;
+}
+
+.film-seek::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--done, 0%), rgba(255, 255, 255, 0.28) var(--done, 0%));
+}
+
+.film-seek::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--done, 0%), rgba(255, 255, 255, 0.28) var(--done, 0%));
+}
+
+.film-seek::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fg);
+  appearance: none;
+}
+
+.film-seek::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fg);
+}
+
+.film-time {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--fg-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.pause[hidden] {
+  display: none;
+}
+
+.note-line {
+  margin: 0;
+  color: var(--subtle);
+  font-size: 15px;
+}
+
+.fine {
+  color: var(--subtle);
+  font-size: 15px;
+}
+
+/* Last, so it wins over the rules above: calmer text and less space on a phone. */
+@media (max-width: 640px) {
+  .hero {
+    padding-top: 40px;
+  }
+
+  .lead,
+  .hero .lead {
+    font-size: 16.5px;
+    line-height: 1.55;
+  }
+
+  /* Links a thumb can hit: 40px high, without moving the text around them. */
+  .foot-row a,
+  .feature .text > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+
+  .foot-row a {
+    margin-block: -8px;
+  }
+
+  .feature .text > a {
+    align-self: flex-start;
+    margin-block: -9px;
+  }
+}

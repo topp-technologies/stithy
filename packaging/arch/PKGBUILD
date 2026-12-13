@@ -1,0 +1,44 @@
+# Arch Linux: Stithy from a release's static binary (Community).
+# For the AUR as `stithy-bin`; CI builds it with the release's files laid
+# next to it (makepkg takes a source that is already there).
+pkgname=stithy-bin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Web control plane for terminal coding agents (Claude Code, pi)"
+arch=(x86_64 aarch64)
+url="https://stithy.topp.cc"
+license=(Apache-2.0)
+depends=(tmux git bubblewrap)
+optdepends=('openssh: attach to agents over SSH')
+provides=(stithy)
+conflicts=(stithy)
+backup=(etc/stithy/config.toml)
+install=stithy.install
+_repo=https://github.com/topp-technologies/stithy
+_raw=https://raw.githubusercontent.com/topp-technologies/stithy/v$pkgver
+source_x86_64=("stithyd-$pkgver-x86_64-linux.tar.gz::$_repo/releases/download/v$pkgver/stithyd-x86_64-linux.tar.gz")
+source_aarch64=("stithyd-$pkgver-aarch64-linux.tar.gz::$_repo/releases/download/v$pkgver/stithyd-aarch64-linux.tar.gz")
+source=("stithy.service::$_raw/packaging/systemd/stithy.service"
+        "stithy-runner.service::$_raw/packaging/systemd/stithy-runner.service"
+        "stithy-runner.user.service::$_raw/packaging/systemd/user/stithy-runner.service"
+        "stithy.sysusers::$_raw/packaging/sysusers.conf"
+        "config.toml::$_raw/packaging/config.toml")
+sha256sums=(SKIP SKIP SKIP SKIP SKIP)
+sha256sums_x86_64=(SKIP)
+sha256sums_aarch64=(SKIP)
+
+package() {
+  install -Dm0755 stithyd "$pkgdir/usr/bin/stithyd"
+  install -dm0755 "$pkgdir/usr/share/stithy"
+  cp -r catalog "$pkgdir/usr/share/stithy/catalog"
+  install -Dm0644 stithy.service "$pkgdir/usr/lib/systemd/system/stithy.service"
+  install -Dm0644 stithy-runner.service "$pkgdir/usr/lib/systemd/system/stithy-runner.service"
+  install -Dm0644 stithy-runner.user.service "$pkgdir/usr/lib/systemd/user/stithy-runner.service"
+  install -Dm0644 stithy.sysusers "$pkgdir/usr/lib/sysusers.d/stithy.conf"
+  install -Dm0640 config.toml "$pkgdir/etc/stithy/config.toml"
+  install -dm0750 "$pkgdir/var/lib/stithy"
+  install -Dm0644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm0644 NOTICE "$pkgdir/usr/share/licenses/$pkgname/NOTICE"
+  install -Dm0644 LICENSE-MIT "$pkgdir/usr/share/licenses/$pkgname/LICENSE-MIT"
+  install -Dm0644 THIRD-PARTY-LICENSES "$pkgdir/usr/share/licenses/$pkgname/THIRD-PARTY-LICENSES"
+}

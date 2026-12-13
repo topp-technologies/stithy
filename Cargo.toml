@@ -1,0 +1,110 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+# plugins/ is a workspace of its own, built for WebAssembly (crates/plugin-dist).
+exclude = ["plugins"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+authors = ["Thomas Topp <dev@topp.cc>"]
+repository = "https://github.com/topp-technologies/stithy"
+rust-version = "1.97"
+
+[workspace.dependencies]
+stithyd = { path = "crates/stithyd" }
+stithy-core = { path = "crates/core" }
+stithy-store = { path = "crates/store" }
+stithy-git = { path = "crates/git" }
+stithy-term-tmux = { path = "crates/term-tmux" }
+stithy-plugin-host = { path = "crates/plugin-host" }
+stithy-plugin-dist = { path = "crates/plugin-dist" }
+stithy-catalog-tool = { path = "crates/catalog-tool" }
+
+anyhow = "1"
+# Catalog signatures: Ed25519.
+ed25519-dalek = "2"
+async-trait = "0.1"
+futures = "0.3"
+flate2 = "1"
+portable-pty = "0.9"
+# rustls with ring (no OpenSSL, builds statically); system CA store plus the bundled roots.
+reqwest = { version = "0.12", default-features = false, features = ["json", "http2", "rustls-tls-native-roots", "rustls-tls-webpki-roots"] }
+# FSEvents on macOS (without a backend it doesn't build there); inotify on Linux either way.
+notify = { version = "8", default-features = false, features = ["macos_fsevent"] }
+tempfile = "3"
+argon2 = "0.6"
+axum = { version = "0.8", features = ["ws", "macros"] }
+axum-extra = { version = "0.12", features = ["cookie"] }
+base64 = "0.22"
+chacha20poly1305 = "0.10"
+clap = { version = "4", features = ["derive", "env"] }
+figment = { version = "0.10", features = ["toml", "env"] }
+mime_guess = "2"
+rust-embed = { version = "8", features = ["interpolate-folder-path"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+hmac = "0.13"
+tar = "0.4"
+toml = "0.8"
+getrandom = "0.4"
+nix = { version = "0.28", default-features = false, features = ["user", "fs", "term", "signal"] }
+# Checks and renames the SQL plugins send (their own tables only).
+sqlparser = { version = "0.64", features = ["visitor"] }
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "any", "sqlite", "postgres", "migrate", "macros"] }
+thiserror = "2"
+time = { version = "0.3", features = ["serde"] }
+# Schedules: zoned times that stay right across daylight saving changes (stithy_core::schedule).
+jiff = { version = "0.2", features = ["tzdb-bundle-always"] }
+tokio = { version = "1", features = ["full"] }
+tower = "0.5"
+tokio-tungstenite = { version = "0.29", default-features = false, features = ["connect", "handshake", "rustls-tls-native-roots", "rustls-tls-webpki-roots"] }
+tower-http = { version = "0.7", features = ["trace", "compression-gzip", "set-header"] }
+tracing = "0.1"
+# TypeScript types for the web UI, written to web/src/gen (see crates/stithyd/src/bindings.rs).
+ts-rs = { version = "12", features = ["uuid-impl", "serde-json-impl", "no-serde-warnings"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1", features = ["v4", "v7", "serde"] }
+# Web Push (RFC 8030/8291/8292) in pure Rust, no OpenSSL.
+web-push-native = "0.6"
+# Notification emails: SMTP (rustls with ring, system CA store plus the bundled roots) or sendmail.
+lettre = { version = "0.11", default-features = false, features = ["builder", "hostname", "smtp-transport", "sendmail-transport", "tokio1-rustls-tls", "rustls-native-certs"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+# The VM tests' build: release behaviour without the link-time work that only buys a
+# shipped binary its last bit of speed (nix/package.nix, `vmtest`).
+[profile.vmtest]
+inherits = "release"
+lto = false
+codegen-units = 16
+
+# Debug builds keep line numbers for our own crates (backtraces show file and
+# line) and no debug info for dependencies: with full debug info, wasmtime and
+# Cranelift made the binary 1 GB. For a debugger, set `debug = true` locally.
+[profile.dev]
+debug = "line-tables-only"
+[profile.dev.package."*"]
+debug = false
+
+# Password hashing is unbearably slow unoptimized; keep tests and dev logins fast.
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3
+# Compiling plugins in tests and dev logins: Cranelift unoptimized is slow.
+[profile.dev.package.cranelift-codegen]
+opt-level = 3
+[profile.dev.package.regalloc2]
+opt-level = 3

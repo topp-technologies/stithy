@@ -1,0 +1,18 @@
+# pacman's own sysusers hook runs after the transaction, too late for chown.
+post_install() {
+  systemd-sysusers /usr/lib/sysusers.d/stithy.conf
+  chown stithy:stithy /var/lib/stithy
+  chgrp stithy /etc/stithy/config.toml
+  echo "Stithy installed: edit /etc/stithy/config.toml, create an admin"
+  echo "  (echo 'a long password' | sudo -u stithy stithyd user add admin --admin),"
+  echo "then: systemctl enable --now stithy"
+  echo "Agents run on runners: for one on this server, see stithy-runner.service."
+}
+
+post_upgrade() {
+  systemctl try-restart stithy.service stithy-runner.service 2>/dev/null || true
+}
+
+pre_remove() {
+  systemctl disable --now stithy.service stithy-runner.service 2>/dev/null || true
+}

@@ -1,0 +1,16 @@
+[package]
+name = "stithy-plugin-dist"
+description = "Stithy's built-in WebAssembly plugins, built from plugins/ and embedded"
+version.workspace = true
+edition.workspace = true
+publish = false
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[features]
+# The plugin host's test plugins (plugins/fixtures), for tests only.
+fixtures = []
+
+[lints]
+workspace = true

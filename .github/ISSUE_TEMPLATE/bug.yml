@@ -1,0 +1,28 @@
+name: Bug
+description: Something works wrongly or says something wrong
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what happened, and what you expected instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Stithy version
+      description: Settings → System
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Setup
+      description: How it runs (NixOS, the RPM, the tarball, devenv), one person or several, the harness involved (Claude Code, pi, Oh My Pi, another), a runner or the server's account, desktop or phone.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: What the daemon logged around it (`journalctl -u stithy`), if anything.
+      render: text

@@ -1,0 +1,13 @@
+id = "pulse"
+name = "Pulse"
+version = "0.1.0"
+description = "The board as charts: how tasks flow through the columns, how long each has waited, what the agents do, and two weeks of work made and done."
+author = "Stithy's examples"
+
+[[views]]
+id = "pulse"
+name = "Pulse"
+place = "board"
+
+[permissions]
+api = ["tasks.read", "agents.read"]

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" role="img" aria-label="How an agent runs"><style>
+svg{--bg:#faf8f4;--ink:#1d1a16;--muted:#6b6156;--line:#857a6d;--box:#f6f1ea;--band:#efe9e0;--accent:#d9581a;--accent-soft:#fdf1e9}
+@media (prefers-color-scheme:dark){svg{--bg:#14120f;--ink:#e8e2d9;--muted:#b5ab9d;--line:#8a7f70;--box:#24201b;--band:#1a1714;--accent:#ff7a2f;--accent-soft:#2a1c12}}
+.bg{fill:var(--bg)}
+.b{fill:var(--box);stroke:var(--line);stroke-width:1.5}
+.h{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+.o{fill:var(--box);stroke:var(--accent);stroke-width:2;stroke-dasharray:5 4}
+.band{fill:var(--band);stroke:var(--line);stroke-width:1}
+.sock{fill:none;stroke:var(--accent);stroke-width:3}
+.rail{stroke:var(--line);stroke-width:4;stroke-linecap:round}
+.a,.a2,.ah,.ad{fill:none;stroke:var(--line);stroke-width:1.6}
+.ah{stroke:var(--accent);stroke-dasharray:6 4;stroke-width:2}
+.ad{stroke-dasharray:5 4}
+.num{fill:var(--accent);stroke:none}
+text{font-family:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif}
+.t{fill:var(--ink);font-size:14px;font-weight:700}
+.tb{fill:var(--ink);font-size:18px;font-weight:700}
+.s{fill:var(--muted);font-size:12.5px}
+.l{fill:var(--muted);font-size:12px;font-style:italic}
+.n{fill:var(--bg);font:700 12px ui-monospace,monospace}
+#ah path{fill:var(--line)}
+</style><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="bg" width="760" height="440"/><rect class="band" x="20" y="20" width="660" height="400" rx="12"/><text class="t" x="34" y="38" text-anchor="start" dominant-baseline="central">A runner · stithyd runner connect, as its account</text><rect class="b" x="40" y="60" width="530" height="330" rx="12"/><text class="t" x="54" y="78" text-anchor="start" dominant-baseline="central">tmux session · the runner&#x27;s own socket, outlives restarts</text><rect class="b" x="60" y="100" width="490" height="260" rx="12"/><text class="t" x="74" y="118" text-anchor="start" dominant-baseline="central">Sandbox · bubblewrap, writes only where it may</text><rect class="h" x="80" y="140" width="450" height="180" rx="12"/><text class="t" x="94" y="158" text-anchor="start" dominant-baseline="central">The coding agent · Claude Code, pi, …</text><rect class="b" x="115" y="180" width="170" height="110" rx="4"/><text class="t" x="200.0" y="209.5" text-anchor="middle" dominant-baseline="central">Its worktree</text><text class="s" x="200.0" y="226.5" text-anchor="middle" dominant-baseline="central">the runner&#x27;s checkout</text><text class="s" x="200.0" y="243.5" text-anchor="middle" dominant-baseline="central">edits, runs,</text><text class="s" x="200.0" y="260.5" text-anchor="middle" dominant-baseline="central">commits</text><rect class="b" x="330" y="180" width="170" height="48" rx="4"/><text class="t" x="415.0" y="195.5" text-anchor="middle" dominant-baseline="central">stithyd hook</text><text class="s" x="415.0" y="212.5" text-anchor="middle" dominant-baseline="central">hook events</text><rect class="b" x="330" y="242" width="170" height="48" rx="4"/><text class="t" x="415.0" y="257.5" text-anchor="middle" dominant-baseline="central">stithyd mcp</text><text class="s" x="415.0" y="274.5" text-anchor="middle" dominant-baseline="central">Stithy&#x27;s tools</text><rect class="b" x="585" y="195" width="85" height="80" rx="4"/><text class="t" x="627.5" y="218.0" text-anchor="middle" dominant-baseline="central">Proxy</text><text class="s" x="627.5" y="235.0" text-anchor="middle" dominant-baseline="central">the</text><text class="s" x="627.5" y="252.0" text-anchor="middle" dominant-baseline="central">runner&#x27;s</text><path class="a" d="M500,204 L583,222" marker-end="url(#ah)"/><path class="a" d="M500,266 L583,248" marker-end="url(#ah)"/><path class="a" d="M670,235 L755,235" marker-end="url(#ah)"/><text class="l" x="712" y="191.5" text-anchor="middle" dominant-baseline="central">WebSocket</text><text class="l" x="712" y="208.5" text-anchor="middle" dominant-baseline="central">to stithyd</text></svg>

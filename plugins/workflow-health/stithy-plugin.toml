@@ -1,0 +1,60 @@
+id = "workflow-health"
+name = "Workflow health"
+version = "1.1.0"
+description = "Notices where tasks are held up (sent back, moved by hand, an agent stuck, commands run by hand) and how long they stay in each column; an agent reviews a workflow from that and proposes a change."
+author = "Stithy"
+category = "automation"
+app = true
+
+# Where a task was held up: `kind` (see src/kinds.rs), where it was
+# (`place`: the state, or `state:stage`), in which workflow ("": the default).
+[[tables]]
+name = "friction"
+columns = { project = "text", task = "text", number = "int", title = "text", workflow = "text", place = "text", kind = "text", detail = "text", at = "int" }
+indexes = [["project", "at"], ["task"]]
+
+# How long a task stayed in a place: `ended` is empty while it's there.
+[[tables]]
+name = "spells"
+columns = { project = "text", task = "text", number = "int", title = "text", workflow = "text", place = "text", entered = "int", ended = "int" }
+indexes = [["project", "ended"], ["task", "ended"]]
+
+[[kinds]]
+id = "review_workflow"
+group = "action"
+label = "Review a workflow"
+hint = "An agent reads where the workflow's tasks were held up and proposes a change, or says none is needed."
+contexts = ["project"]
+can_fail = true
+schema = { type = "object", properties = { workflow = { type = "string", format = "workflow", title = "Workflow", description = "Empty: the project's default" } } }
+
+[[tools]]
+name = "friction"
+description = "Where a workflow's tasks were held up, as Workflow health recorded it: with `task` (a number) that task's, with `place` (a state id or `state:stage`) that place's, else all of it over `days` (default 30). `workflow`: a workflow's name; default the project's default."
+input = { type = "object", properties = { workflow = { type = "string" }, task = { type = "integer" }, place = { type = "string" }, days = { type = "integer", minimum = 1 } } }
+
+[[tools]]
+name = "propose"
+description = '''
+Propose a change to one of the project's workflows (`board`: its name; default the default one), or a new workflow (`new`: true). It waits in the workflow's editor for a person to apply, change, answer or discard; you are told which. One proposal waits at a time: a new one replaces it.
+
+`workflow`: the whole workflow JSON as it is to be, everything you don't change kept as it is. `summary`: what changes and why, for people. `changes`: one {what, why, tasks} per change, `tasks` the task numbers behind it.'''
+input = { type = "object", properties = { board = { type = "string" }, new = { type = "boolean" }, workflow = { type = "object" }, summary = { type = "string" }, changes = { type = "array", items = { type = "object", properties = { what = { type = "string" }, why = { type = "string" }, tasks = { type = "array", items = { type = "integer" } } }, required = ["what", "why"] } } }, required = ["workflow", "summary"] }
+
+[[views]]
+id = "health"
+name = "Health"
+place = "workflow"
+badge = "badge"
+icon = "gauge"
+
+[[views]]
+id = "across"
+name = "Workflow health"
+place = "home"
+icon = "gauge"
+
+[permissions]
+database_kib = 65536
+events = ["task.created", "task.moved", "step.failed", "gate.refused", "rounds.used_up", "terminal.closed", "task.feedback", "session.stuck", "session.ended", "task.removed", "project.removed"]
+api = ["tasks.read", "agents.read", "agents.start", "workflows.propose"]

@@ -1,0 +1,15 @@
+name: Idea
+description: Something Stithy should do
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you're trying to do, and what gets in the way. The problem first, before the solution you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: An idea
+      description: How it could work. A plugin may be the way (docs/plugins.md); say if you'd write it.

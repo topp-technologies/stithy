@@ -1,0 +1,18 @@
+[package]
+name = "fixture-channel"
+description = "A test notification channel: posts each notice, as JSON, to the address in a person's settings"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+serde_json = "1"
+wit-bindgen.workspace = true
+
+[lints]
+workspace = true

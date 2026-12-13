@@ -1,0 +1,58 @@
+id = "tracker-jira"
+name = "Jira Cloud"
+version = "1.1.0"
+description = "Issues on Jira Cloud, and Confluence pages for knowledge."
+author = "Stithy"
+
+[permissions]
+http = ["{connection}"]
+private_network = true
+
+[tracker]
+id = "jira"
+label = "Jira"
+issue_types = true
+webhooks = "Jira's Settings → System → WebHooks → Create a WebHook: the secret below as its Secret, and the issue and comment events"
+
+[tracker.address]
+label = "Jira address"
+placeholder = "https://acme.atlassian.net"
+required = true
+
+[tracker.username]
+label = "Email"
+hint = "Of the account the API token belongs to."
+placeholder = "you@acme.com"
+required = true
+email = true
+
+[tracker.query]
+label = "JQL"
+hint = "Which issues become tasks, e.g. project = ENG AND assignee = currentUser()."
+default = "assignee = currentUser() AND statusCategory != Done"
+required = true
+multiline = true
+code = true
+
+[tracker.token]
+label = "Token"
+hint = "An API token from id.atlassian.com, with your email above."
+
+# Confluence sites a project signs in to: knowledge checks the pages it cites.
+[tracker.pages]
+label = "Confluence"
+
+[tracker.pages.address]
+label = "Site"
+hint = "Its address, e.g. https://acme.atlassian.net or https://wiki.acme.com"
+placeholder = "https://acme.atlassian.net"
+required = true
+
+[tracker.pages.username]
+label = "Account"
+hint = "Your e-mail on Cloud; empty with a Data Center access token."
+
+[tracker.pages.token]
+label = "Token"
+hint = "An API token (Cloud) or a personal access token (Data Center)."
+required = true

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+# Made from ../docs by scripts/sync-docs.mjs.
+src/content/docs/docs/
+# Copied from ../docs/diagrams by scripts/sync-docs.mjs.
+public/docs/

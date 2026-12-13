@@ -1,0 +1,6 @@
+# Dependencies whose install scripts may run (pnpm runs none unless listed).
+# esbuild's checks its binary; sharp's isn't needed, its prebuilt binaries
+# come as packages of their own.
+allowBuilds:
+  esbuild: true
+  sharp: false

@@ -1,0 +1,10 @@
+id = "harness-copilot"
+name = "GitHub Copilot CLI"
+version = "1.2.0"
+description = "GitHub Copilot CLI, which Stithy talks to over the Agent Client Protocol (`copilot --acp`): sessions without a terminal. It runs its tools without asking, so keep its sessions in the sandbox."
+author = "Stithy"
+harness = true
+
+[permissions]
+programs = ["copilot"]
+files = ["$COPILOT_HOME", "~/.copilot"]

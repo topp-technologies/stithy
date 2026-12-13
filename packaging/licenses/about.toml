@@ -1,0 +1,24 @@
+# cargo about: the licenses of the crates Stithy's binaries and plugins are
+# built from (not tests' or build scripts'). Same list as deny.toml.
+accepted = [
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "MIT",
+  "MIT-0",
+  "BSD-1-Clause",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "BSL-1.0",
+  "CC0-1.0",
+  "CDLA-Permissive-2.0",
+  "ISC",
+  "Unicode-3.0",
+  "Unlicense",
+  "Zlib",
+  "0BSD",
+  "MPL-2.0",
+]
+ignore-dev-dependencies = true
+ignore-build-dependencies = true
+ignore-transitive-dependencies = false
+workarounds = ["ring", "rustls"]

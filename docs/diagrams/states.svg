@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" role="img" aria-label="A session&#x27;s states"><style>
+svg{--bg:#faf8f4;--ink:#1d1a16;--muted:#6b6156;--line:#857a6d;--box:#f6f1ea;--band:#efe9e0;--accent:#d9581a;--accent-soft:#fdf1e9}
+@media (prefers-color-scheme:dark){svg{--bg:#14120f;--ink:#e8e2d9;--muted:#b5ab9d;--line:#8a7f70;--box:#24201b;--band:#1a1714;--accent:#ff7a2f;--accent-soft:#2a1c12}}
+.bg{fill:var(--bg)}
+.b{fill:var(--box);stroke:var(--line);stroke-width:1.5}
+.h{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+.o{fill:var(--box);stroke:var(--accent);stroke-width:2;stroke-dasharray:5 4}
+.band{fill:var(--band);stroke:var(--line);stroke-width:1}
+.sock{fill:none;stroke:var(--accent);stroke-width:3}
+.rail{stroke:var(--line);stroke-width:4;stroke-linecap:round}
+.a,.a2,.ah,.ad{fill:none;stroke:var(--line);stroke-width:1.6}
+.ah{stroke:var(--accent);stroke-dasharray:6 4;stroke-width:2}
+.ad{stroke-dasharray:5 4}
+.num{fill:var(--accent);stroke:none}
+text{font-family:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif}
+.t{fill:var(--ink);font-size:14px;font-weight:700}
+.tb{fill:var(--ink);font-size:18px;font-weight:700}
+.s{fill:var(--muted);font-size:12.5px}
+.l{fill:var(--muted);font-size:12px;font-style:italic}
+.n{fill:var(--bg);font:700 12px ui-monospace,monospace}
+#ah path{fill:var(--line)}
+</style><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="bg" width="640" height="420"/><rect class="b" x="20" y="150" width="110" height="50" rx="8"/><text class="t" x="75.0" y="175.0" text-anchor="middle" dominant-baseline="central">Starting</text><rect class="h" x="250" y="150" width="140" height="60" rx="8"/><text class="tb" x="320.0" y="180.0" text-anchor="middle" dominant-baseline="central">Working</text><rect class="b" x="250" y="20" width="140" height="50" rx="8"/><text class="t" x="320.0" y="36.5" text-anchor="middle" dominant-baseline="central">Waiting</text><text class="s" x="320.0" y="53.5" text-anchor="middle" dominant-baseline="central">asked you</text><rect class="b" x="250" y="290" width="140" height="50" rx="8"/><text class="t" x="320.0" y="306.5" text-anchor="middle" dominant-baseline="central">Idle</text><text class="s" x="320.0" y="323.5" text-anchor="middle" dominant-baseline="central">turn ended</text><rect class="o" x="510" y="150" width="110" height="50" rx="8"/><text class="t" x="565.0" y="175.0" text-anchor="middle" dominant-baseline="central">Exited</text><path class="a" d="M130,175 L248,178" marker-end="url(#ah)"/><text class="l" x="190" y="162.0" text-anchor="middle" dominant-baseline="central">first signal</text><path class="a" d="M300,148 C290,110 290,95 300,72" marker-end="url(#ah)"/><text class="l" x="282" y="110.0" text-anchor="end" dominant-baseline="central">asks</text><path class="a" d="M340,72 C350,95 350,110 340,148" marker-end="url(#ah)"/><text class="l" x="358" y="110.0" text-anchor="start" dominant-baseline="central">answered</text><path class="a" d="M300,212 C290,245 290,260 300,288" marker-end="url(#ah)"/><text class="l" x="282" y="250.0" text-anchor="end" dominant-baseline="central">turn ends</text><path class="a" d="M340,288 C350,260 350,245 340,212" marker-end="url(#ah)"/><text class="l" x="358" y="250.0" text-anchor="start" dominant-baseline="central">new prompt</text><path class="a" d="M390,178 L508,175" marker-end="url(#ah)"/><text class="l" x="450" y="162.0" text-anchor="middle" dominant-baseline="central">ended (from any)</text><path class="ad" d="M565,200 C565,410 75,410 75,202" marker-end="url(#ah)"/><text class="l" x="320" y="372.0" text-anchor="middle" dominant-baseline="central">resumed</text></svg>

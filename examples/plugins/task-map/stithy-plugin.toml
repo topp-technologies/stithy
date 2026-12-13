@@ -1,0 +1,13 @@
+id = "task-map"
+name = "Task map"
+version = "0.1.0"
+description = "A graph of the project's tasks and their sub-tasks, coloured by workflow state."
+author = "Stithy's examples"
+
+[[views]]
+id = "map"
+name = "Task map"
+place = "board"
+
+[permissions]
+api = ["tasks.read", "agents.read"]

@@ -1,0 +1,18 @@
+[package]
+name = "harness-omp"
+description = "Oh My Pi as a harness plugin (built in)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+stithy-harness-adapters.workspace = true
+stithy-harness-sdk.workspace = true
+
+[lints]
+workspace = true

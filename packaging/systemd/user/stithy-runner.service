@@ -1,0 +1,17 @@
+# Keeps your Stithy runner connected, as you (a user service). Pair it once:
+#   stithyd runner connect https://stithy.example.com --code <code>
+# then: systemctl --user enable --now stithy-runner
+[Unit]
+Description=Stithy runner: runs your agents on this machine
+After=network-online.target
+ConditionPathExists=%h/.local/share/stithy-runner/runner.json
+
+[Service]
+ExecStart=/usr/bin/stithyd runner connect
+Restart=on-failure
+RestartSec=10
+# Removed on the server: pair it again rather than retrying.
+RestartPreventExitStatus=3
+
+[Install]
+WantedBy=default.target

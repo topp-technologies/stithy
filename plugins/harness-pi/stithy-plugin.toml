@@ -1,0 +1,11 @@
+id = "harness-pi"
+name = "pi"
+version = "1.2.0"
+description = "Mario Zechner's minimal coding agent."
+author = "Stithy"
+harness = true
+
+[permissions]
+programs = ["pi"]
+# The pi-claude-bridge extension runs Claude Code, which needs its login.
+files = ["$PI_CODING_AGENT_DIR", "~/.pi/agent", "$CLAUDE_CONFIG_DIR", "~/.claude", "~/.claude.json"]

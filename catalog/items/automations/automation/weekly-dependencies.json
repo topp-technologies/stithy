@@ -1,0 +1,53 @@
+{
+  "name": "Weekly dependency check",
+  "description": "Every Monday morning an agent looks for outdated dependencies and files a task listing them.",
+  "flow": {
+    "nodes": [
+      {
+        "id": "weekly",
+        "state": "",
+        "x": 0,
+        "y": 0,
+        "type": "schedule",
+        "label": "Mondays at 6",
+        "cron": "0 6 * * 1"
+      },
+      {
+        "id": "agent",
+        "state": "",
+        "x": 300,
+        "y": 0,
+        "type": "start_session",
+        "harness": "claude",
+        "label": "Look for updates",
+        "wait": true,
+        "prompt": "List the project's dependencies that have newer versions, with what changed in each that matters to us. Change nothing."
+      },
+      {
+        "id": "file",
+        "state": "",
+        "x": 600,
+        "y": 0,
+        "type": "create_task",
+        "label": "File the list",
+        "title": "Dependency updates, {{date}}",
+        "description": "{{output}}",
+        "labels": [
+          "dependencies"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "weekly",
+        "to": "agent",
+        "on": "done"
+      },
+      {
+        "from": "agent",
+        "to": "file",
+        "on": "done"
+      }
+    ]
+  }
+}

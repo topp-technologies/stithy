@@ -1,0 +1,11 @@
+id = "harness-omp"
+name = "Oh My Pi"
+version = "1.2.0"
+description = "A pi fork with approvals and its own plan mode."
+author = "Stithy"
+harness = true
+
+[permissions]
+programs = ["omp"]
+# Its agent directory; logs, daemons and the install id live beside it.
+files = ["$STITHY_OMP_AGENT_DIR", "~/.omp"]

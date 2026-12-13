@@ -1,0 +1,13 @@
+id = "whose-turn"
+name = "Whose turn"
+version = "1.0.0"
+description = "The board's home: whose turn each task is (yours, stuck, agents working, someone else's), up next from the backlog, and on a phone a queue of what waits for you, one at a time."
+author = "Stithy"
+
+[[views]]
+id = "turn"
+name = "Whose turn"
+place = "board"
+
+[permissions]
+api = ["tasks.read", "tasks.write", "agents.read", "code.read", "people.read"]

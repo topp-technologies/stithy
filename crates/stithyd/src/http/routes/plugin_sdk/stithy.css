@@ -1,0 +1,47 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 (Copyright 2026 Thomas Topp) */
+/* Stithy's look for plugin views: <link rel="stylesheet" href="/plugin-sdk/stithy.css">.
+   The colours are the page's, set by Stithy.connect() as --stithy-<name>. */
+/* In a layer of its own: a view's own styles win, whether they come before
+   or after, plain or in layers of their own (a framework's reset). */
+@layer stithy {
+:root {
+  color-scheme: dark light;
+  --stithy-bg: #14120f; --stithy-panel: #1b1813; --stithy-surface: #211d17; --stithy-surface-2: #26211b;
+  --stithy-line: #2b2620; --stithy-line-strong: #3a332a;
+  --stithy-fg: #ece6dc; --stithy-fg-2: #d8d0c3; --stithy-muted: #b0a698; --stithy-subtle: #948a7c;
+  --stithy-accent: #ff7a2f; --stithy-accent-soft: #3a2416; --stithy-on-accent: #1b0e04;
+  --stithy-waiting: #e8cf9f; --stithy-working: #8fc7a0; --stithy-danger: #ff8a80;
+  --stithy-font: "Space Grotesk", system-ui, sans-serif;
+  --stithy-mono: "JetBrains Mono", ui-monospace, monospace;
+  --stithy-radius: 10px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 16px; background: var(--stithy-bg); color: var(--stithy-fg); font: 14px/1.5 var(--stithy-font); }
+/* A part of a task's details sits in Stithy's column: no padding or background of its own. */
+html[data-stithy-place="task_details"] body { padding: 0; background: transparent; }
+h1, h2, h3 { margin: 0 0 8px; font-weight: 600; line-height: 1.25; }
+h1 { font-size: 20px; } h2 { font-size: 16px; } h3 { font-size: 14px; }
+p { margin: 0 0 8px; }
+a { color: var(--stithy-accent); }
+code, pre, kbd { font-family: var(--stithy-mono); font-size: 0.92em; }
+button, .stithy-button {
+  font: inherit; color: var(--stithy-fg-2); background: var(--stithy-surface-2); border: 1px solid var(--stithy-line-strong);
+  border-radius: var(--stithy-radius); padding: 7px 12px; min-height: 36px; cursor: pointer;
+}
+button:hover, .stithy-button:hover { border-color: var(--stithy-subtle); }
+button:disabled { opacity: 0.5; cursor: default; }
+button.stithy-primary { color: var(--stithy-on-accent); background: var(--stithy-accent); border-color: transparent; font-weight: 600; }
+input, select, textarea {
+  font: inherit; color: var(--stithy-fg); background: var(--stithy-bg); border: 1px solid var(--stithy-line-strong);
+  border-radius: 8px; padding: 7px 10px; min-height: 36px;
+}
+:focus-visible { outline: 2px solid var(--stithy-accent); outline-offset: 2px; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 500; color: var(--stithy-subtle); font-size: 12px; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--stithy-line); }
+.stithy-card { background: var(--stithy-panel); border: 1px solid var(--stithy-line); border-radius: 12px; padding: 12px; }
+.stithy-muted { color: var(--stithy-muted); }
+.stithy-chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--stithy-line-strong); border-radius: 99px; padding: 2px 9px; font-size: 12px; color: var(--stithy-fg-2); }
+.stithy-danger { color: var(--stithy-danger); }
+@media (pointer: coarse) { button, .stithy-button, input, select { min-height: 44px; } }
+}

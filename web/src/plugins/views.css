@@ -1,0 +1,39 @@
+/* The look of the views of plugins that come with Stithy, in their frames:
+   Stithy's own, with only the fonts' Latin parts (inlined: a frame loads
+   nothing from elsewhere). */
+@import "tailwindcss";
+@import "../theme.css";
+
+@font-face {
+  font-family: "Space Grotesk Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 700;
+  src: url("@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+/* In a frame the page flows: it scrolls in its frame, or is as tall as it is
+   (a task's tab, a project's settings), not fixed to the screen as the app is. */
+html,
+body {
+  height: auto;
+}
+
+/* A part of a task's details sits in Stithy's column: its background shows through. */
+html[data-stithy-place="task_details"] body {
+  background: transparent;
+}
+
+#root {
+  position: static;
+  height: auto;
+  overflow: visible;
+}

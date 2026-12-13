@@ -1,0 +1,36 @@
+id = "tracker-bitbucket"
+name = "Bitbucket Data Center"
+version = "1.0.0"
+description = "Pull requests on a Bitbucket a company runs itself: opened, watched, answered, their checks read."
+author = "Stithy"
+
+[permissions]
+http = ["{connection}"]
+private_network = true
+
+[tracker]
+id = "bitbucket"
+label = "Bitbucket"
+issues = "never"
+pull_requests = true
+
+[tracker.address]
+label = "Bitbucket address"
+placeholder = "https://bitbucket.acme.com"
+required = true
+
+[tracker.username]
+label = "User name (optional)"
+hint = "With one, the token is sent as its password; without, as a bearer token."
+
+[tracker.query]
+label = "Repository"
+hint = "PROJECT/repo, or its address."
+placeholder = "PROJECT/repo"
+required = true
+code = true
+
+[tracker.token]
+label = "Token"
+hint = "An HTTP access token (or personal access token) with write access to the repository, for opening pull requests and replying."
+required = true

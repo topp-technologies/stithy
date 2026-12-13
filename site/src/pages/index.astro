@@ -1,0 +1,431 @@
+---
+// The home page. Its pictures are made from the real app by
+// web/media/scenes.spec.ts (`pnpm -C web media`), so they can be made again
+// when the UI changes; see web/media/README.md.
+import Site from "../layouts/Site.astro";
+
+const shot = (name: string) => `/media/${name}.webp`;
+
+// The board's views, switched by their buttons and by scrolling. Each picture has
+// the same size, so they take turns in one frame.
+const views = [
+  {
+    id: "board",
+    name: "Whose turn",
+    text: "The board says whose turn it is, across all of a project's workflows. What waits for you, with its buttons right on the card. What is stuck, what the agents are doing, what comes next. The pill in the top bar counts the agents across all projects: need you, working, idle.",
+    short: "What waits for you, what is stuck, and what the agents are doing, across all workflows.",
+    link: "Tasks in the docs →",
+    href: "/docs/tasks/#whose-turn",
+    alt: "The board on whose turn: plans and changes waiting for review with their buttons, an agent asking, a plan stuck for three days, an agent at work and what comes next",
+  },
+  {
+    id: "table",
+    name: "Table",
+    text: "Every task as a row: its workflow, its column, how far along it is and what happens now. Group the rows by whose turn, workflow, column or label. Tick a few to start, move or label them at once.",
+    short: "Every task as a row, grouped as you like, with actions for many at once.",
+    link: "The table in the docs →",
+    href: "/docs/tasks/#table",
+    alt: "The board as a table, grouped by whose turn: tasks with their workflow, column, progress, what happens now and labels",
+  },
+  {
+    id: "pulse",
+    name: "Your own",
+    text: "Board views are plugins, and anyone can write one, or ask the assistant for it. Pulse, an example in plain JavaScript, draws the board as charts: where work piles up, how long each task has waited, what the agents do, and two weeks of tasks made and done.",
+    short: "Board views are plugins. Pulse, an example, draws the board as charts.",
+    link: "Writing a view →",
+    href: "/docs/writing-plugins/#views",
+    alt: "Pulse, a board view of one's own: key figures, the flow of tasks through the columns, the agents by what they do, each task's time in its column, and two weeks of tasks made and done",
+  },
+];
+---
+
+<Site
+  title="Stithy: where your agents do the hammering"
+  description="Stithy runs Claude Code, pi and Oh My Pi on your own server, as chats or in their real terminal. Each task on the board gets its agents, plans and reviews. Open source, self-hosted."
+>
+  <section class="wrap hero">
+    <p class="eyebrow">Self-hosted · open source</p>
+    <h1>Where your agents do the hammering.</h1>
+    <p class="lead">
+      Stithy is a web app for coding agents (Claude Code, pi, Oh My Pi, any agent that speaks ACP) on your own server. Each
+      task on the board gets its agent, as a chat or in its real terminal, and they keep working when you close the laptop. A workflow such as Plan → Build →
+      Review moves the work along; you answer and approve from the browser, your phone, or over SSH.
+    </p>
+    <p class="note-line">Bring your own agent: Stithy brings no model, the agents use your subscription or API key.</p>
+    <div class="actions">
+      <a class="button primary" href="#get-started">Get started</a>
+      <a class="button" href="/docs/">Read the docs</a>
+    </div>
+  </section>
+
+  <figure class="wrap film">
+    <div class="frame">
+      <video autoplay muted loop playsinline preload="metadata" poster="/media/workflow.jpg" width="1440" height="900" aria-label="One task through the workflow Plan, Build, Review, in Stithy">
+        <source src="/media/workflow.mp4" type="video/mp4" />
+      </video>
+      <button class="pause" type="button" aria-label="Pause the recording" hidden>
+        <svg class="icon-pause" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+        <svg class="icon-play" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z" /></svg>
+      </button>
+      <div class="film-bar" role="group" aria-label="The recording" hidden>
+        <button class="film-play" type="button" aria-label="Pause the recording">
+          <svg class="icon-pause" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+          <svg class="icon-play" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z" /></svg>
+        </button>
+        <input class="film-seek" type="range" min="0" max="1" step="any" value="0" aria-label="Where in the recording" />
+        <span class="film-time" aria-hidden="true">0:00 / 0:00</span>
+      </div>
+    </div>
+    <figcaption>One task from the backlog to done in Plan → Build → Review, with the tutorial's demo agent.</figcaption>
+  </figure>
+
+  <div class="wrap features" id="features">
+    <section class="views" aria-labelledby="board" data-views>
+      <div class="views-cover" aria-hidden="true"></div>
+      <div class="feature views-stick">
+        <div class="text">
+          <p class="eyebrow">The board</p>
+          <h2 id="board">See at once what needs you</h2>
+          <div class="view-tabs" role="tablist" aria-label="Views of the board">
+            {views.map((v, i) => (
+              <button type="button" role="tab" id={`tab-${v.id}`} aria-controls={`view-${v.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>{v.name}</button>
+            ))}
+          </div>
+          <div class="view-texts">
+          {views.map((v, i) => (
+            <div class="view-text" role="tabpanel" id={`view-${v.id}`} aria-labelledby={`tab-${v.id}`} hidden={i !== 0}>
+              <p class="lead view-long">{v.text}</p>
+              <p class="lead view-short">{v.short}</p>
+              <a href={v.href}>{v.link}</a>
+            </div>
+          ))}
+          </div>
+        </div>
+        <div class="shot frame whole view-shots">
+          {views.map((v, i) => (
+            <img src={shot(v.id)} alt={v.alt} width="2360" height="1920" loading="lazy" class={i === 0 ? "on" : undefined} aria-hidden={i === 0 ? undefined : "true"} />
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="feature flip" aria-labelledby="workflow">
+      <div class="text">
+        <p class="eyebrow">The workflow</p>
+        <h2 id="workflow">Draw how work moves</h2>
+        <p class="lead">
+          A workflow is the steps a task goes through and who does each: an agent drafts a plan, you approve it, another
+          agent builds, a third reviews, a pull request opens. Put it together from ready-made blocks (Plan, Your review, AI
+          review, Pull request), draw your own on the canvas, or ask the assistant for one. Each column's settings say in plain
+          words which agents start there and when, and where its buttons lead.
+        </p>
+        <a href="/docs/workflows/">Workflows in the docs →</a>
+      </div>
+      <div class="shot frame" data-start="0"><img src={shot("workflow")} alt="The workflow on its canvas, with Building's settings open: its agents and buttons in words" width="2360" height="1480" loading="lazy" /></div>
+    </section>
+
+    <section class="feature" aria-labelledby="task">
+      <div class="text">
+        <p class="eyebrow">The task</p>
+        <h2 id="task">Everything that happened, in order</h2>
+        <p class="lead">
+          A task is a page around its story: sessions, the plan, decisions, review rounds, outputs. Go back to any moment and
+          see the code as it was then, and the agent's conversation up to there.
+        </p>
+        <a href="/docs/tasks/#the-task-page">The task page in the docs →</a>
+      </div>
+      <div class="shot frame"><img src={shot("task")} alt="A task's page: its timeline by state, the plan and the task" width="2360" height="1080" loading="lazy" /></div>
+    </section>
+
+    <section class="feature flip" aria-labelledby="agent">
+      <div class="text">
+        <p class="eyebrow">The agent</p>
+        <h2 id="agent">A chat, or its real terminal</h2>
+        <p class="lead">
+          Claude Code, pi and Oh My Pi run as chats by default: Stithy talks to the agent and answers what it asks the way your
+          mode says. Pick a terminal and they run as they are, in tmux on your server: type into it or use the prompt box,
+          switch to Chat or to the changes it made, and <code>stithyd attach</code> opens it over SSH. Close the laptop: the
+          agent keeps going.
+        </p>
+        <a href="/docs/sandbox/">What agents may do: the sandbox →</a>
+      </div>
+      <div class="shot frame"><img src={shot("terminal")} alt="An agent's terminal in the browser, asking before it runs the tests" width="2360" height="1300" loading="lazy" /></div>
+    </section>
+
+    <section class="feature wide" aria-labelledby="phone">
+      <div class="text">
+        <p class="eyebrow">On the phone</p>
+        <h2 id="phone">An agent asks. You answer from wherever you are.</h2>
+        <p class="lead">
+          A push notification when an agent has a question or a plan waits, only if it still waits after a moment (push needs
+          Stithy on HTTPS), and everything you were told under the bell, also with push off. The whole app works at phone
+          width, the terminal too.
+        </p>
+      </div>
+      <div class="phones">
+        <div class="frame"><img src={shot("phone-board")} alt="The board on a phone: whose turn" width="780" height="1400" loading="lazy" /></div>
+        <div class="frame"><img src={shot("phone-focus")} alt="One waiting task at a time on a phone, with its buttons and Later" width="780" height="1400" loading="lazy" /></div>
+        <div class="frame"><img src={shot("phone-question")} alt="An agent's question on a phone, with Allow once and Deny" width="780" height="1400" loading="lazy" /></div>
+        <div class="frame"><img src={shot("phone-plan")} alt="A plan to approve on a phone" width="780" height="1400" loading="lazy" /></div>
+        <div class="frame"><img src={shot("phone-terminal")} alt="The agent's terminal on a phone" width="780" height="1400" loading="lazy" /></div>
+        <div class="frame"><img src={shot("phone-inbox")} alt="Notifications on a phone: an agent asks, a plan waits for review" width="780" height="1400" loading="lazy" /></div>
+      </div>
+    </section>
+
+    <section class="feature" aria-labelledby="code">
+      <div class="text">
+        <p class="eyebrow">The code</p>
+        <h2 id="code">Review it before there is a pull request</h2>
+        <p class="lead">
+          Each task's changes and commits, comments on lines that stay on their lines as the code changes, sent to the agent in
+          one go. Then a pull request on GitHub or GitLab: its comments come back to the task, merging moves it on.
+        </p>
+        <a href="/docs/review/">Code review in the docs →</a>
+      </div>
+      <div class="shot frame" data-start="0.47"><img src={shot("changes")} alt="A task's changes with a comment on a line, ready to send to the agent" width="2360" height="1160" loading="lazy" /></div>
+    </section>
+
+    <section class="feature flip" aria-labelledby="health">
+      <div class="text">
+        <p class="eyebrow">Usage and health</p>
+        <h2 id="health">What it cost, and where it got stuck</h2>
+        <p class="lead">
+          Tokens and cost per session, task and step, at API prices. A cap per project or task pauses the agents at the limit.
+          Health, beside the workflow's editor, counts where tasks were sent back, got stuck or were moved by hand; ask for a review,
+          and an agent proposes a change to the workflow, with its reasons, for you to apply or not.
+        </p>
+        <a href="/docs/workflows/#the-workflow-learns">The workflow learns, in the docs →</a>
+      </div>
+      <!-- On a desktop the app around it; on a phone the panel alone, whole: around it, its text would be too small. -->
+      <div class="shot frame whole"><picture><source media="(min-width: 641px)" srcset={shot("health-app")} width="2360" height="1520" /><img src={shot("health")} alt="A workflow's health: where tasks were sent back or moved by hand, and how long they stayed" width="960" height="1436" loading="lazy" /></picture></div>
+    </section>
+
+    <section class="feature" aria-labelledby="automations">
+      <div class="text">
+        <p class="eyebrow">Automations and imports</p>
+        <h2 id="automations">Work that arrives by itself</h2>
+        <p class="lead">
+          Issues from Jira Cloud, GitHub and GitLab become tasks and stay in sync. A schedule, a push, a webhook or a tracker event
+          creates a task or starts an agent, never two runs at once.
+        </p>
+        <a href="/docs/automations/">Automations in the docs →</a>
+      </div>
+      <div class="shot frame" data-start="0.3"><img src={shot("automations")} alt="A project's automations with their schedules and next runs" width="2360" height="1080" loading="lazy" /></div>
+    </section>
+  </div>
+
+  <section class="wrap block" id="teams" aria-labelledby="teams-title">
+    <h2 id="teams-title">For you, or for a team</h2>
+    <p class="lead">
+      Free and open source under the Apache License 2.0, in one program. Alone, nothing about other people is in
+      the way. Add a teammate and Stithy shows what a team needs: members and roles, assigned tasks, each person's agents on
+      their own machine, budgets per person, a shared library, Jira and Bitbucket Data Center, and the policies an
+      organisation answers for.
+    </p>
+    <p class="fine"><a href="/docs/team/">Working as a team →</a> · <a href="/docs/features/">Every feature →</a></p>
+  </section>
+
+  <section class="wrap block" id="get-started" aria-labelledby="start-title">
+    <h2 id="start-title">Get started</h2>
+    <p class="lead">
+      Stithy runs on your own computer, for you alone, or on a server you control for a team. Pick your system; the guide
+      takes it from there.
+    </p>
+    <ul class="platforms">
+      <li>
+        <a href="/docs/deploy/#linux">
+          <span class="name">Linux</span>
+          <span class="what">Packages for Ubuntu, Debian, Fedora, RHEL 9 and Arch, a NixOS module, one script for the rest</span>
+          <span class="go">Guide →</span>
+        </a>
+      </li>
+      <li>
+        <a href="/docs/deploy/#macos">
+          <span class="name">macOS</span>
+          <span class="what">With Homebrew, as your own account</span>
+          <span class="go">Guide →</span>
+        </a>
+      </li>
+      <li>
+        <a href="/docs/deploy/#windows">
+          <span class="name">Windows</span>
+          <span class="what">In WSL2, opened in your Windows browser</span>
+          <span class="go">Guide →</span>
+        </a>
+      </li>
+      <li>
+        <a href="/docs/tutorial/">
+          <span class="name">Then: the tutorial</span>
+          <span class="what">Ten minutes, inside Stithy: one task from start to done in an example project, with a demo agent (no model or API key needed)</span>
+          <span class="go">Tutorial →</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+</Site>
+
+<script>
+  // On a phone a wide picture is cut at the screen's edge: each shows the
+  // part its section is about (data-start, 0 = left, 1 = right).
+  for (const frame of document.querySelectorAll<HTMLElement>(".frame[data-start]")) {
+    const place = () => (frame.scrollLeft = Number(frame.dataset.start) * (frame.scrollWidth - frame.clientWidth));
+    const img = frame.querySelector("img");
+
+    if (img?.complete) place();
+    else img?.addEventListener("load", place, { once: true });
+  }
+
+  // The board's views: a button shows its text and picture. The section stays in
+  // place while the page scrolls past it, and the scroll steps through the views.
+  const section = document.querySelector<HTMLElement>("[data-views]");
+
+  if (section) {
+    const tabs = [...section.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const texts = [...section.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    const shots = [...section.querySelectorAll<HTMLImageElement>(".view-shots img")];
+    const scrolled = matchMedia("(min-height: 420px)");
+    let at = 0;
+
+    const show = (i: number) => {
+      if (i === at) return;
+
+      at = i;
+      tabs.forEach((tab, k) => {
+        tab.setAttribute("aria-selected", String(k === i));
+        tab.tabIndex = k === i ? 0 : -1;
+      });
+      texts.forEach((text, k) => (text.hidden = k !== i));
+      shots.forEach((img, k) => {
+        img.classList.toggle("on", k === i);
+
+        if (k === i) img.removeAttribute("aria-hidden");
+        else img.setAttribute("aria-hidden", "true");
+      });
+
+    };
+
+    // How far the page has scrolled through the section's run, as one step per view.
+    const stick = section.querySelector<HTMLElement>(".views-stick");
+
+    // Its height, for the CSS that centres it while it stays in place.
+    // And on a small screen the text's above the picture, which gets the rest.
+    const text = section.querySelector<HTMLElement>(".views-stick .text");
+
+    if (stick) new ResizeObserver(() => section.style.setProperty("--stick-h", `${stick.offsetHeight}px`)).observe(stick);
+
+    if (text) new ResizeObserver(() => section.style.setProperty("--text-h", `${text.offsetHeight}px`)).observe(text);
+
+    const step = () => (section.offsetHeight - (stick?.offsetHeight ?? 0)) / tabs.length;
+    const passed = () => parseFloat(getComputedStyle(stick ?? section).top) - section.getBoundingClientRect().top;
+
+    // The cover around it: opaque while it stays, fading over the last stretch before and the
+    // first after, so the sections next to it fade out instead of sliding past its edges.
+    const cover = section.querySelector<HTMLElement>(".views-cover");
+    const FADE = 160;
+
+    const scrolledTo = () => {
+      if (!scrolled.matches) return;
+
+      const into = passed();
+      const run = section.offsetHeight - (stick?.offsetHeight ?? 0);
+      const away = into < 0 ? -into : into > run ? into - run : 0;
+
+      if (cover) cover.style.opacity = String(Math.max(0, 1 - away / FADE));
+
+      show(Math.max(0, Math.min(tabs.length - 1, Math.floor(into / step()))));
+    };
+
+    addEventListener("scroll", scrolledTo, { passive: true });
+    scrolledTo();
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => {
+        show(i);
+
+        // Where the scroll would show it, so scrolling on goes on from there.
+        if (scrolled.matches) {
+          const top = scrollY + section.getBoundingClientRect().top - parseFloat(getComputedStyle(stick ?? section).top) + (i + 0.5) * step();
+          const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+          scrollTo({ top, behavior: smooth ? "smooth" : "instant" });
+        }
+      });
+      // Arrow keys move between the buttons, as in any tab list.
+      tab.addEventListener("keydown", (e) => {
+        const to = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : -1;
+
+        if (to < 0 || to >= tabs.length) return;
+
+        e.preventDefault();
+        tabs[to]?.focus();
+        tabs[to]?.click();
+      });
+    });
+  }
+
+  // Autoplaying motion longer than a few seconds needs a way to stop it: a click (a tap) on the
+  // recording, or the bar along its bottom, which also has a timeline to jump back and forth.
+  const video = document.querySelector<HTMLVideoElement>(".film video");
+  const button = document.querySelector<HTMLButtonElement>(".film .pause");
+  const bar = document.querySelector<HTMLElement>(".film .film-bar");
+  const play = document.querySelector<HTMLButtonElement>(".film .film-play");
+  const seek = document.querySelector<HTMLInputElement>(".film .film-seek");
+  const time = document.querySelector<HTMLElement>(".film .film-time");
+
+  if (video && button && bar && play && seek && time) {
+    const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+    let dragging = false;
+
+    const label = () => {
+      const what = video.paused ? "Play the recording" : "Pause the recording";
+
+      for (const b of [button, play]) {
+        b.classList.toggle("paused", video.paused);
+        b.setAttribute("aria-label", what);
+      }
+
+      bar.classList.toggle("paused", video.paused);
+    };
+
+    const where = () => {
+      const length = Number.isFinite(video.duration) ? video.duration : 0;
+
+      seek.max = String(length || 1);
+
+      if (!dragging) seek.value = String(video.currentTime);
+
+      seek.style.setProperty("--done", `${length ? (Number(seek.value) / length) * 100 : 0}%`);
+      seek.setAttribute("aria-valuetext", `${clock(Number(seek.value))} of ${clock(length)}`);
+      time.textContent = `${clock(Number(seek.value))} / ${clock(length)}`;
+    };
+
+    const toggle = () => (video.paused ? video.play() : video.pause());
+
+    button.hidden = false;
+    bar.hidden = false;
+    button.addEventListener("click", toggle);
+    play.addEventListener("click", toggle);
+    video.addEventListener("play", label);
+    video.addEventListener("pause", label);
+    video.addEventListener("loadedmetadata", where);
+    video.addEventListener("timeupdate", where);
+    seek.addEventListener("pointerdown", () => (dragging = true));
+    seek.addEventListener("pointerup", () => (dragging = false));
+    seek.addEventListener("input", () => {
+      video.currentTime = Number(seek.value);
+      where();
+    });
+    // The arrow keys skip five seconds, not a hair's breadth.
+    seek.addEventListener("keydown", (e) => {
+      const by = e.key === "ArrowRight" || e.key === "ArrowUp" ? 5 : e.key === "ArrowLeft" || e.key === "ArrowDown" ? -5 : 0;
+
+      if (!by) return;
+
+      e.preventDefault();
+      video.currentTime = Math.max(0, Math.min(video.duration || 0, video.currentTime + by));
+      where();
+    });
+    label();
+    where();
+  }
+</script>

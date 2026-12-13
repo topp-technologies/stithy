@@ -1,0 +1,27 @@
+[package]
+name = "stithy-catalog-tool"
+description = "Builds a Stithy catalog (index.json and .stithy packages) from the plugins in plugins/"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "stithy-catalog"
+path = "src/bin/stithy-catalog.rs"
+
+[dependencies]
+stithy-core.workspace = true
+stithyd.workspace = true
+stithy-plugin-dist.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+base64.workspace = true
+ed25519-dalek.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,110 @@
+/* The docs in the app's look ("Forge"): dark iron, an ember accent, Space
+   Grotesk and JetBrains Mono. One theme, like the app: these hold whatever
+   Starlight's own light/dark switch says (unlayered rules beat its layers). */
+@import "@fontsource-variable/big-shoulders-stencil-display";
+
+:root {
+  color-scheme: dark;
+
+  /* The top bar as high as the website's (60px and its line on a phone,
+     64px and its line wider). */
+  --sl-nav-height: 61px;
+
+  --sl-font: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --sl-font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --sl-color-white: #ece6dc;
+  --sl-color-gray-1: #d8d0c3;
+  --sl-color-gray-2: #c4baab;
+  --sl-color-gray-3: #a0968a;
+  --sl-color-gray-4: #6a6156;
+  --sl-color-gray-5: #3a332a;
+  --sl-color-gray-6: #1d1a16;
+  --sl-color-gray-7: #18150f;
+  --sl-color-black: #14120f;
+
+  --sl-color-accent-low: #3a2414;
+  --sl-color-accent: #ff7a2f;
+  --sl-color-accent-high: #ffb98a;
+
+  --sl-color-text: #d8d0c3;
+  --sl-color-text-accent: #ffb98a;
+  --sl-color-text-invert: #1b0e04;
+  --sl-color-bg: #14120f;
+  /* The top bar as on the website: the page's colour, the website's line. */
+  --sl-color-bg-nav: #14120f;
+  --sl-color-bg-sidebar: #18150f;
+  --sl-color-bg-inline-code: #26211b;
+  --sl-color-bg-accent: #ff7a2f;
+  --sl-color-hairline-light: #3a332a;
+  --sl-color-hairline: #2b2620;
+  --sl-color-hairline-shade: #0f0d0b;
+  --sl-color-backdrop-overlay: rgba(20, 18, 15, 0.7);
+
+  --sl-color-orange-low: #3a2414;
+  --sl-color-orange: #ff7a2f;
+  --sl-color-orange-high: #ffb98a;
+  --sl-color-green-low: #16231a;
+  --sl-color-green: #6fcf8a;
+  --sl-color-green-high: #a9e5ba;
+}
+
+.sl-markdown-content code:not(pre code) {
+  border-radius: 0.3rem;
+  padding: 0.1em 0.35em;
+}
+
+.sl-markdown-content table {
+  display: block;
+  overflow-x: auto;
+}
+
+.sl-markdown-content a {
+  text-underline-offset: 0.2em;
+}
+
+/* On a touch screen the copy button stays visible: room above the first line
+   of code, so it covers none of it. */
+@media (hover: none) {
+  .expressive-code .frame pre > code {
+    padding-top: 2.4rem;
+  }
+}
+
+/* The header's menu and search buttons are big enough for a thumb. */
+@media (max-width: 50rem) {
+  site-search > button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+
+/* The GitHub mark as on the website's top bar: grey, 24px. */
+.social-icons a[rel="me"] {
+  color: var(--sl-color-gray-2);
+}
+
+.social-icons a[rel="me"] svg {
+  width: 24px;
+  height: 24px;
+}
+
+.social-icons a[rel="me"]:hover {
+  color: var(--sl-color-white);
+}
+
+.page > header.header {
+  border-bottom-color: #2b2620;
+}
+
+@media (min-width: 50rem) {
+  :root {
+    --sl-nav-height: 65px;
+  }
+}
+
+/* The docs' diagrams (docs/diagrams/*.svg), centred in the column. */
+.sl-markdown-content img[src^="/docs/diagrams/"] {
+  display: block;
+  margin-inline: auto;
+}

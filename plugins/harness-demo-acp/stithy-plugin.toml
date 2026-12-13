@@ -1,0 +1,11 @@
+id = "harness-demo-acp"
+name = "Demo agent (no terminal)"
+version = "1.2.0"
+description = "A scripted agent that Stithy talks to over the Agent Client Protocol, without a terminal: to try a session without a terminal, with no account anywhere."
+author = "Stithy"
+harness = true
+
+[permissions]
+# The demo agent is Stithy's own program (`stithyd acp-demo-agent`).
+programs = ["stithyd"]
+files = ["$XDG_DATA_HOME/stithy/demo/acp", "~/.local/share/stithy/demo/acp"]

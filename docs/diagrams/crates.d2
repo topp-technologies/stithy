@@ -1,0 +1,34 @@
+# The code's parts and what uses what (architecture.md).
+vars: {...@theme}
+direction: down
+
+web: "web/\nthe web UI: React, TanStack" 
+catalog: "crates/catalog-tool\nstithy-catalog: packs the plugins"
+
+stithyd: "crates/stithyd\nthe program: http/, services/, runner/"
+
+store: "crates/store\nthe database (sqlx)"
+host: "crates/plugin-host\nwasmtime; wit/plugin.wit"
+tmux: "crates/term-tmux\ntmux"
+git: "crates/git\ngit"
+
+core: "crates/core\nthe types everything shares"
+
+plugins: "plugins/\nWebAssembly, a workspace of its own" {
+  sdk: "harness-sdk, tracker-sdk\nharness-adapters, trackers"
+  each: "harness-claude, tracker-github,\nautomations, knowledge, views/…" {style.multiple: true}
+  each -> sdk
+}
+
+web -> stithyd: "/api, WebSockets\n(types from Rust: web/src/gen)"
+catalog -> stithyd
+catalog -> plugins: "builds (plugin-dist)"
+stithyd -> store
+stithyd -> host
+stithyd -> tmux
+stithyd -> git
+store -> core
+host -> core
+tmux -> core
+plugins.sdk -> core
+host -> plugins: "runs" {style.stroke-dash: 4}

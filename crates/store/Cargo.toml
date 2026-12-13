@@ -1,0 +1,31 @@
+[package]
+name = "stithy-store"
+description = "Persistence for Stithy (SQLite or Postgres via sqlx)"
+version.workspace = true
+edition.workspace = true
+publish = false
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[features]
+# Test helpers (`stithy_store::testing`) for other crates' tests.
+testing = []
+
+[dependencies]
+stithy-core.workspace = true
+sqlx.workspace = true
+sqlparser.workspace = true
+jiff.workspace = true
+serde.workspace = true
+base64.workspace = true
+ts-rs.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+
+[lints]
+workspace = true

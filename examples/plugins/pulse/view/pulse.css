@@ -1,0 +1,32 @@
+body { padding: 12px; }
+h2 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--stithy-fg); }
+h2 .sub { font-weight: 400; color: var(--stithy-subtle); margin-left: 6px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.kpi { padding: 12px 14px; border: 1px solid var(--stithy-line); border-radius: 12px; background: var(--stithy-panel); }
+.kpi .n { font-size: 28px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.kpi .l { font-size: 12px; color: var(--stithy-muted); }
+.kpi.accent .n { color: var(--stithy-accent); }
+.kpi.waiting .n { color: var(--stithy-waiting); }
+.kpi.working .n { color: var(--stithy-working); }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 10px; }
+.card { min-width: 0; }
+.flow { grid-column: span 8; }
+.agents { grid-column: span 4; }
+.ages { grid-column: span 7; }
+.days { grid-column: span 5; }
+@media (max-width: 860px) { .flow, .agents, .ages, .days { grid-column: span 12; } }
+.chart svg { display: block; overflow: visible; }
+.chart text { font: 11px var(--stithy-font, system-ui); fill: var(--stithy-muted); }
+.chart text.big { font-size: 26px; font-weight: 600; fill: var(--stithy-fg); }
+.chart text.name { fill: var(--stithy-fg-2); font-weight: 500; }
+.chart .grid-line { stroke: var(--stithy-line); stroke-width: 1; }
+.dot { cursor: pointer; transition: r 0.15s; }
+.dot:hover, .dot:focus-visible { r: 8; outline: none; }
+.key { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin: 0 4px 0 8px; vertical-align: -1px; }
+.key.made { background: var(--stithy-line-strong); }
+.key.done { background: var(--stithy-working); }
+.legend { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--stithy-muted); }
+.legend b { color: var(--stithy-fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.agents .chart { display: flex; align-items: center; justify-content: center; gap: 20px; height: calc(100% - 28px); }
+.agents .chart svg { width: 150px; height: 150px; flex: none; }

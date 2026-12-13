@@ -1,0 +1,72 @@
+{
+  "name": "CI red → triage",
+  "description": "A failed CI run (its webhook) has an agent look for the cause and files a task with what it found.",
+  "flow": {
+    "nodes": [
+      {
+        "id": "hook",
+        "state": "",
+        "x": 0,
+        "y": 0,
+        "type": "webhook",
+        "label": "CI failed"
+      },
+      {
+        "id": "agent",
+        "state": "",
+        "x": 300,
+        "y": 0,
+        "type": "start_session",
+        "harness": "claude",
+        "label": "Find the cause",
+        "wait": true,
+        "prompt": "CI failed. Its output:\n\n{{input}}\n\nFind the cause in the code. Don't change anything; say what you found."
+      },
+      {
+        "id": "file",
+        "state": "",
+        "x": 600,
+        "y": 0,
+        "type": "create_task",
+        "label": "File it with the findings",
+        "title": "CI red: {{date}}",
+        "description": "The automation “{{automation.name}}” looked into a failed CI run.\n\n{{output}}",
+        "labels": [
+          "bug",
+          "ci"
+        ]
+      },
+      {
+        "id": "stuck",
+        "state": "",
+        "x": 600,
+        "y": 130,
+        "type": "create_task",
+        "label": "Ask a person",
+        "title": "CI red, cause unknown ({{date}})",
+        "description": "The agent couldn't find the cause. The CI output:\n\n{{input}}",
+        "labels": [
+          "bug",
+          "ci"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "hook",
+        "to": "agent",
+        "on": "done"
+      },
+      {
+        "from": "agent",
+        "to": "file",
+        "on": "done"
+      },
+      {
+        "from": "agent",
+        "to": "stuck",
+        "on": "failed"
+      }
+    ]
+  }
+}

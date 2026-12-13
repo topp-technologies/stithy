@@ -1,0 +1,27 @@
+# One hook event, step by step through the modules (architecture.md).
+vars: {...@theme}
+direction: down
+
+classes: {
+  step: {style.border-radius: 6}
+  out: {style.stroke-dash: 3}
+}
+
+agent: "Coding agent\nan event: its turn ended, a tool will run, a question" {class: step}
+hook: "① hook.rs · stithyd hook\nposts the event to /api/hooks/{session}\nwith the session's token" {class: step}
+route: "② http/routes/hooks.rs\nchecks the token, hands it to the session" {class: step}
+interpret: "③ Harness plugin · interpret\nturns the event into AgentSignals:\nstate, usage, last message, questions" {class: step}
+apply: "④ services/sessions.rs · apply_signals\nthe session's new state" {class: step}
+
+store: "Store" {shape: cylinder; class: out}
+bus: "Event bus\n→ every open page" {class: out}
+flows: "Workflow engine\na SessionTransition" {class: out}
+
+reply: "⑤ Harness plugin · hook_reply\nif the event waits for an answer:\nallow, refuse, the person's answer" {class: step}
+
+agent -> hook -> route -> interpret -> apply
+apply -> store
+apply -> bus
+apply -> flows
+apply -> reply
+reply -> agent: "the hook's output" {style.stroke-dash: 4; style.stroke: "#ff7a2f"}

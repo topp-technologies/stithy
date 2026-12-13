@@ -1,0 +1,11 @@
+id = "harness-demo"
+name = "Demo agent"
+version = "1.3.0"
+description = "A scripted agent for the tutorial: it needs no account."
+author = "Stithy"
+harness = true
+
+[permissions]
+# The demo agent is Stithy's own program (`stithyd demo-agent`).
+programs = ["stithyd"]
+files = ["$XDG_DATA_HOME/stithy/demo", "~/.local/share/stithy/demo"]

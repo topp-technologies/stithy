@@ -1,0 +1,47 @@
+id = "tracker-jira-server"
+name = "Jira Server and Data Center"
+version = "1.1.0"
+description = "Issues on a Jira a company runs itself, signed in with a personal access token, and pages of its Confluence for knowledge."
+author = "Stithy"
+
+[permissions]
+http = ["{connection}"]
+private_network = true
+
+[tracker]
+id = "jira-server"
+label = "Jira Data Center"
+issue_types = true
+
+[tracker.address]
+label = "Jira address"
+placeholder = "https://jira.acme.com"
+required = true
+
+[tracker.query]
+label = "JQL"
+hint = "Which issues become tasks, e.g. project = ENG AND assignee = currentUser()."
+default = "assignee = currentUser() AND statusCategory != Done"
+required = true
+multiline = true
+code = true
+
+[tracker.token]
+label = "Token"
+hint = "A personal access token (your profile → Personal Access Tokens)."
+required = true
+
+# The Confluence beside it: knowledge checks the pages it cites.
+[tracker.pages]
+label = "Confluence Data Center"
+
+[tracker.pages.address]
+label = "Site"
+hint = "Its address, e.g. https://wiki.acme.com"
+placeholder = "https://wiki.acme.com"
+required = true
+
+[tracker.pages.token]
+label = "Token"
+hint = "A personal access token (your profile → Personal Access Tokens)."
+required = true

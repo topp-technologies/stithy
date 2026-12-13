@@ -1,0 +1,8 @@
+{
+  "name": "stithy-tutorial-todo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

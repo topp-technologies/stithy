@@ -1,0 +1,29 @@
+---
+// The app's mark and stamped wordmark, as on the website's bar: back to the
+// website (the docs are Docs beside it).
+import mark from "../assets/mark.svg";
+---
+
+<a href="/" class="site-title">
+  <img src={mark.src} alt="" width="30" height="30" />
+  <span class="wordmark" translate="no">stithy</span>
+</a>
+
+<style>
+  .site-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--sl-color-white);
+    white-space: nowrap;
+  }
+  .wordmark {
+    font-family: "Big Shoulders Stencil Display Variable", var(--sl-font);
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    line-height: 1.55;
+  }
+</style>

@@ -1,0 +1,148 @@
+id = "automations"
+name = "Automations"
+version = "1.2.0"
+description = "Work that starts by itself: a schedule, a webhook, a push, an issue or CI starts a flow of steps (create a task, start an agent, run a command, ask the assistant), each going on by how the one before ended."
+author = "Stithy"
+category = "automation"
+app = true
+
+# An automation: its flow (`flow`, JSON as workflows have it), what its
+# triggers saw (`states`, by node) and what a build added (`options`).
+[[tables]]
+name = "automations"
+columns = { project = "text", name = "text", enabled = "bool", flow = "json", states = "json", options = "json", created_by = "text", created_at = "int", updated_at = "int" }
+indexes = [["project"]]
+
+# Its runs, the newest kept.
+[[tables]]
+name = "runs"
+columns = { project = "text", automation = "text", cause = "text", state = "text", started_at = "int", ended_at = "int", task = "text", session = "text", log = "text", error = "text", cost_usd = "real", input = "text", trigger_node = "text", started_by = "text" }
+indexes = [["automation", "started_at"], ["state"], ["project", "started_at"]]
+
+# The steps of a run, each a node run once; `handle`: the host's step while it runs.
+[[tables]]
+name = "steps"
+columns = { run = "text", node = "text", state = "text", started_at = "int", ended_at = "int", task = "text", session = "text", output = "text", log = "text", error = "text", cost_usd = "real", handle = "text" }
+indexes = [["run"], ["handle"], ["session"]]
+
+# When a budget's warning was told: once a month and limit.
+[[tables]]
+name = "told"
+columns = { automation = "text", key = "text" }
+unique = [["automation"]]
+
+# The one run of an automation that runs now: a second can't start (`unique`).
+[[tables]]
+name = "running"
+columns = { automation = "text", run = "text" }
+unique = [["automation"]]
+
+# An automation the assistant proposed, for a person to open in the editor.
+[[tables]]
+name = "proposals"
+columns = { project = "text", automation = "text", name = "text", summary = "text", flow = "json", session = "text", created_at = "int" }
+unique = [["project"]]
+
+# Automations catalogs offer, added to a project paused.
+[[catalog]]
+name = "automation"
+label = "Automations"
+about = "Ready-made automations: a schedule, a webhook, a push or an issue starts their steps. Added paused to the project you pick."
+project = true
+shared = "The library keeps an automation's triggers and steps, not what belongs to its project: its connection, an issue filter's assignee, a workflow and column, the automation it runs after, whom it runs as, its webhook's address. One added from there is paused and yours: set what stayed behind in its editor, then resume it."
+
+# What another plugin may add. Automations answer them first for a team:
+# whom one runs as, asking first, a monthly budget.
+[[hooks]]
+name = "fields"
+description = "Options other plugins add to the editor: {project, person, manages} → [{key, label, hint, type: text|number|bool|person, choices?: [{value, label}]}]; saved in the automation's options under their keys."
+
+[[hooks]]
+name = "may_save"
+description = "Whether a person may save an automation with these options: {project, person, manages, options, before} → null, or an error saying why not."
+
+[[hooks]]
+name = "run_as"
+description = "Whom an automation's agents and commands run as: {project, automation: {id, name, options, created_by}} → a person's id, or null for its author."
+
+[[hooks]]
+name = "before_run"
+description = "A run is about to start: {project, automation: {id, name, options, created_by}, run: {id, cause, by}, starts_agent} → null, {skip: why} or {ask: [person]} (it waits until one of them approves)."
+
+[[hooks]]
+name = "panels"
+description = "What another plugin adds to automations as the list shows them: {project, person, automations: [id]} → {<id>: [{title, text, link}]}; under \"*\" what goes on the page itself."
+
+[[hooks]]
+name = "ended"
+description = "A run ended: {project, automation: {id, name}, run: {id, state, error, cost_usd}}."
+
+# What other plugins may ask of automations, as the person of their call.
+[[requests]]
+name = "runs"
+description = "The newest runs of the automations in the projects the person sees: {limit} → [{run, automation, project}]."
+
+[[requests]]
+name = "running"
+description = "Runs that run now, with their agents: {} → [{run, automation, project, options, sessions: [id], started_at}]."
+
+[[requests]]
+name = "stop"
+description = "Ends a run that runs, failed with a reason: {run, error}."
+
+[[requests]]
+name = "automation"
+description = "One automation: {id} → {id, name, options, created_by}."
+
+[[requests]]
+name = "spent"
+description = "What an automation's runs spent since a time, in US dollars, agents still running included: {automation, since} → a number."
+
+[[tools]]
+name = "list"
+description = "The project's automations (Automations): each one's name, whether it's on, its flow as automations_propose takes it, and how its last run went."
+input = { type = "object", properties = {} }
+
+[[tools]]
+name = "propose"
+description = '''
+Propose an automation for the project (its Automations page): work that starts by itself, or changes to one it has (`automation`: its name). The user opens it in the editor, may change it, and saves or discards it; you are told which. One proposal waits at a time: a new one replaces it (to revise yours before it's saved, propose it again under the same name without `automation`). Write the summary for people.
+
+`flow`: { "nodes": [...], "edges": [{ "from": id, "to": id, "on": "done" | "failed" | "yes" | "no" }] }. A node is { "id", "label"?, "x", "y" (place it in columns 300 apart, rows 110), "type", ...fields }.
+
+Triggers (what starts it; several allowed, each wired to the first step by `done`): `schedule` (`cron`: "minute hour day month weekday"), `manual` (Run now only; `ask`?: a text Run now asks for, the input), `webhook` (one per automation; the request body is the input), `push` (`branch`, `remote`?), `tag` (`pattern` with * as in "v*", `remote`?; input "name commit" per new tag), `checks` (`branch`: empty for the default; `on`: ["failed", "recovered"]; needs a GitHub or GitLab connection), `finished` (`automation`: another automation's id; `on`: ["succeeded", "failed"]; input: what it passed on), `issue` (`on`: ["imported", "closed", "commented"]; filters `labels`, `not_labels` (* allowed), `matches` (a regex on title and description), `assignee`: {"type": "unassigned"} or {"type": "user", "id"}).
+
+Steps: `create_task` (`title`, `description`, `labels`, `workflow`?, `state`?; passes on its title), `start_session` (`harness`: "claude", `prompt`; done when its turn ends, failed if it calls report_failure; passes on its last answer), `run_command` (`command` for sh -c in the checkout; stdin is the previous output; failed on a non-zero exit), `if` (`value`: e.g. "{{output}}", `test`: "contains" | "matches" | "empty", `pattern`; goes on by yes or no), `ask_assistant` (`prompt`), `review_workflow` (`workflow`?). A step without a `failed` edge fails the run when it fails.
+
+Placeholders in texts: {{input}}, {{output}} (the step before), {{now}}, {{date}}, {{automation.name}}, {{task.title}}, {{task.number}}.'''
+input = { type = "object", properties = { name = { type = "string" }, summary = { type = "string", description = "What it does, for people" }, automation = { type = "string", description = "The name of the automation it changes; leave out for a new one" }, flow = { type = "object", description = "{ nodes: [...], edges: [...] }, see the description" } }, required = ["name", "summary", "flow"] }
+
+[[views]]
+id = "automations"
+name = "Automations"
+place = "page"
+icon = "zap"
+
+[[views]]
+id = "runs"
+name = "Automation runs"
+place = "home"
+icon = "list"
+
+[[views]]
+id = "proposal"
+name = "Proposed automation"
+place = "assistant"
+badge = "proposed"
+
+[permissions]
+database_kib = 262144
+webhooks = ["run"]
+events = ["issue.imported", "issue.closed", "issue.commented", "project.removed"]
+steps = true
+repository = true
+needs = true
+api = ["tasks.read", "tasks.write", "agents.read", "agents.start", "agents.drive", "code.read", "code.write", "people.read"]
+# Its runs that start by themselves (a schedule, a webhook, an issue) run as
+# their author, who lets it when saving one.
+act_as = ["tasks.read", "tasks.write", "agents.start", "code.write"]

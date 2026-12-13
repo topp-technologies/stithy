@@ -1,0 +1,51 @@
+id = "tracker-gitlab"
+name = "GitLab"
+version = "1.1.0"
+description = "Issues and merge requests on GitLab, also your own."
+author = "Stithy"
+
+[permissions]
+http = ["{connection}"]
+private_network = true
+
+[tracker]
+id = "gitlab"
+label = "GitLab"
+issues = "optional"
+pull_requests = true
+pull_request = "merge request"
+pr_separator = "!"
+webhooks = "the project's Settings → Webhooks: the secret below as its Secret token, and the events Issues, Comments, Merge requests and Pipelines"
+
+[tracker.address]
+label = "API address"
+hint = "Empty for gitlab.com. Your own GitLab: its address, like https://gitlab.acme.com."
+placeholder = "https://gitlab.com"
+default = "https://gitlab.com"
+
+[tracker.query]
+label = "Repository"
+placeholder = "group/project"
+required = true
+code = true
+
+[tracker.token]
+label = "Token"
+hint = "A personal access token with api (read_api only reads: no opening merge requests or replying). Optional for public projects."
+
+# What a connection may filter its issues by: the options' `filters`.
+[[tracker.filters]]
+key = "assignee"
+label = "Assignee"
+placeholder = "user name"
+
+[[tracker.filters]]
+key = "labels"
+label = "Labels"
+placeholder = "bug,backend"
+
+[[tracker.filters]]
+key = "state"
+label = "State"
+default = "open"
+choices = [{ value = "open", label = "Open" }, { value = "closed", label = "Closed" }, { value = "all", label = "All" }]

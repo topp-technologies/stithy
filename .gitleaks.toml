@@ -1,0 +1,13 @@
+# Secrets must not reach the repository: gitleaks runs in the pre-commit
+# hook (devenv) and in CI. What it would take for a secret here but isn't one:
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Not secrets: a doc comment naming the key format, a test's made-up push subscription"
+condition = "OR"
+regexes = [
+  '''-----BEGIN OPENSSH PRIVATE KEY-----`\)''',
+  '''BLn9b-VR0ca83knDNZ32dCHGyjJp-1riX9ZTN40MqV8K_LpQmLqxC_DoHvqvFXO_nGdAB4W9dogZb_sM-uV4JbY''',
+  '''_ordMnz7uTCmrpBTeUV4Bw''',
+]

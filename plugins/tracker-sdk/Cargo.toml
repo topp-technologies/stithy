@@ -1,0 +1,17 @@
+[package]
+name = "stithy-tracker-sdk"
+description = "Makes a tracker plugin (world tracker) of an Importer"
+version.workspace = true
+edition.workspace = true
+# What plugins build on: either license, as their authors choose.
+license = "MIT OR Apache-2.0"
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+wit-bindgen.workspace = true
+stithy-core.workspace = true
+stithy-trackers.workspace = true
+
+[lints]
+workspace = true

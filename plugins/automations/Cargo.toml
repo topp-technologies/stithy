@@ -1,0 +1,22 @@
+[package]
+name = "automations"
+description = "Automations: work that starts by itself, a flow of triggers wired to steps (comes with Stithy)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+getrandom = "0.4"
+sha2 = { version = "0.11", default-features = false }
+stithy-core.workspace = true
+wit-bindgen.workspace = true
+
+[lints]
+workspace = true

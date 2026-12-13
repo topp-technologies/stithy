@@ -1,0 +1,19 @@
+[package]
+name = "stithy-harness-sdk"
+description = "Makes a harness plugin of a HarnessAdapter: the account over the plugin's imports, the adapter's answers as its exports"
+version.workspace = true
+edition.workspace = true
+# What plugins build on: either license, as their authors choose.
+license = "MIT OR Apache-2.0"
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+stithy-core.workspace = true
+wit-bindgen.workspace = true
+
+[lints]
+workspace = true

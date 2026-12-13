@@ -1,0 +1,49 @@
+id = "tracker-github"
+name = "GitHub"
+version = "1.1.0"
+description = "Issues and pull requests on GitHub and GitHub Enterprise."
+author = "Stithy"
+
+[permissions]
+http = ["{connection}"]
+private_network = true
+
+[tracker]
+id = "github"
+label = "GitHub"
+issues = "optional"
+pull_requests = true
+webhooks = "the repository's Settings → Webhooks → Add webhook: content type application/json, the secret below, and the events Issues, Issue comments, Pull requests, Pull request reviews and Check suites"
+
+[tracker.address]
+label = "API address"
+hint = "Empty for github.com. GitHub Enterprise: https://your-host/api/v3."
+placeholder = "https://api.github.com"
+default = "https://api.github.com"
+
+[tracker.query]
+label = "Repository"
+placeholder = "owner/name"
+required = true
+code = true
+
+[tracker.token]
+label = "Token"
+hint = "A fine-grained token with read access to issues, and read and write access to pull requests for opening them and replying. Optional for public repositories."
+
+# What a connection may filter its issues by: the options' `filters`.
+[[tracker.filters]]
+key = "assignee"
+label = "Assignee"
+placeholder = "user name"
+
+[[tracker.filters]]
+key = "labels"
+label = "Labels"
+placeholder = "bug,backend"
+
+[[tracker.filters]]
+key = "state"
+label = "State"
+default = "open"
+choices = [{ value = "open", label = "Open" }, { value = "closed", label = "Closed" }, { value = "all", label = "All" }]

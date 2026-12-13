@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>To-do</title>
+    <link rel="stylesheet" href="style.css" />
+    <!-- Not there yet: the "Dark mode and print styles" task adds them. -->
+    <link rel="stylesheet" href="dark.css" />
+    <link rel="stylesheet" href="print.css" media="print" />
+  </head>
+  <body>
+    <main>
+      <h1>To-do</h1>
+      <form id="new">
+        <input id="text" placeholder="What needs doing?" autocomplete="off" />
+        <button>Add</button>
+      </form>
+      <ul id="list"></ul>
+      <footer>
+        <span id="count"></span>
+      </footer>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

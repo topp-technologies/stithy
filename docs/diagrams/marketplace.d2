@@ -1,0 +1,29 @@
+# The marketplace (architecture.md): how catalogs are handled, in general.
+vars: {...@theme}
+direction: down
+
+classes: {
+  step: {style.border-radius: 6}
+}
+
+sources: "Catalogs: an index.json and the packages it lists" {
+  grid-columns: 2
+  own: "Stithy's own\nbeside the program"
+  url: "At an address\nsigned"
+  org: "An organisation's"
+  coll: "A plugin collection's\nin git"
+}
+
+read: "Stithy reads them\nat start, every 6 h, on request" {class: step}
+market: "The marketplace\nshows what they offer" {class: step}
+updates: "Updates\nsmall ones by themselves,\nbig ones wait for an admin" {class: step}
+install: "Install\nchecked, then kept per version" {class: step}
+installed: "Installed plugins" {class: step}
+library: "Workflows and blocks\ngo into the library" {class: step}
+
+sources -> read -> market
+read -> updates
+market -> install: "a person picks"
+market -> library: "a person adds"
+install -> installed
+updates -> installed

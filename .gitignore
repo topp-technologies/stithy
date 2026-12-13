@@ -1,0 +1,18 @@
+/target
+/result*
+.devenv*
+devenv.local.nix
+.direnv
+.pre-commit-config.yaml
+node_modules
+/web/dist
+/web/e2e-results
+*.db
+*.db-shm
+*.db-wal
+/dist
+*.tsbuildinfo
+
+# Playwright run from the repository root
+/test-results/
+/plugins/target

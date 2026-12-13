@@ -1,0 +1,23 @@
+[package]
+name = "stithy-term-tmux"
+description = "tmux-backed terminal host for Stithy"
+version.workspace = true
+edition.workspace = true
+publish = false
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+stithy-core = { workspace = true, features = ["pty"] }
+anyhow.workspace = true
+async-trait.workspace = true
+getrandom.workspace = true
+portable-pty.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true
