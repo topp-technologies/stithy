@@ -302,17 +302,27 @@ test("phone stills", async ({ browser }) => {
   await close();
 });
 
-// The README's picture: the board's and the phone's stills from above, in a window and a phone (media/readme.html).
+// The README's picture: the board's and the phone's stills from above, in a window and a phone (media/readme.html),
+// and the same at 1280 × 640 for links shared elsewhere (og.jpg: the website's and the repository's social preview).
 test("readme picture", async ({ browser }) => {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 });
-  await page.goto(`file://${join(dirname(fileURLToPath(import.meta.url)), "readme.html")}`);
-  await page.evaluate(() => document.fonts.ready);
-  await expect(page.locator("img")).toHaveCount(3);
-  await page.waitForTimeout(300);
   const work = mkdtempSync(join(tmpdir(), "stithy-readme-"));
-  await page.screenshot({ path: join(work, "readme.png") });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 });
+
+  const shoot = async (hash: string, name: string) => {
+    await page.goto(`file://${join(dirname(fileURLToPath(import.meta.url)), "readme.html")}${hash}`);
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator("img")).toHaveCount(3);
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: join(work, name) });
+  };
+
+  await shoot("", "readme.png");
   // Lossy: a lossless picture of this size would be half a megabyte on every visit to the repository.
   ffmpeg("-i", join(work, "readme.png"), "-c:v", "libwebp", "-quality", "88", join(OUT, "readme.webp"));
+  await page.setViewportSize({ width: 1280, height: 640 });
+  await shoot("#og", "og.png");
+  // JPEG at 1280 × 640, which every site reads and GitHub asks for.
+  ffmpeg("-i", join(work, "og.png"), "-vf", "scale=1280:640", "-q:v", "3", join(OUT, "og.jpg"));
   rmSync(work, { recursive: true, force: true });
   await page.close();
 });

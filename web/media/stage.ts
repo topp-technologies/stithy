@@ -170,9 +170,6 @@ export async function still(page: Page, name: string, target?: Locator | Crop) {
   ffmpeg("-i", path, "-c:v", "libwebp", "-lossless", "1", "-compression_level", "6", join(work, `${name}.webp`));
   copyFileSync(join(work, `${name}.webp`), join(OUT, `${name}.webp`));
 
-  // The picture a link shows when shared: JPEG at 1200 pixels wide, which every site reads.
-  // For links shared elsewhere: the top of the board, at the 1200 × 630 previews expect.
-  if (name === "board") ffmpeg("-i", path, "-vf", "scale=1200:-2,crop=1200:630:0:0", "-q:v", "3", join(OUT, "og.jpg"));
 
   rmSync(work, { recursive: true, force: true });
 }

@@ -21,9 +21,15 @@ h1 em{font-style:normal;color:#ff7a2f}
 .phone{position:absolute;left:940px;top:336px;width:240px;padding:9px;border-radius:38px;background:#0c0b09;border:1px solid rgba(236,230,220,.18);
  box-shadow:0 40px 80px rgba(0,0,0,.7)}
 .phone img{display:block;width:100%;border-radius:30px}
-body::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,rgba(20,18,15,.92));z-index:3}</style></head><body>
+body::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,rgba(20,18,15,.92));z-index:3}/* readme.html#og: the 1280 × 640 picture for links shared elsewhere */
+body.og{height:640px}
+.og .head{top:30px}
+.og .win{top:172px}
+.og .phone{top:300px}
+</style></head><body>
 <div class="head"><div class="brand"><img src="../../site/src/assets/mark.svg">STITHY</div>
 <h1>Where your agents do the <em>hammering.</em></h1></div>
 <div class="win"><div class="bar"><span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#8f877b" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><em style="font-style:normal"><b>stithy.example.com</b>/p/demo/board</em></span></div><img src="../../site/public/media/board.webp"></div>
 <div class="phone"><img src="../../site/public/media/phone-board.webp"></div>
+<script>if (location.hash === "#og") document.body.classList.add("og");</script>
 </body></html>
