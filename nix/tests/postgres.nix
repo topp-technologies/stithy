@@ -8,7 +8,7 @@
       imports = [ self.nixosModules.default ];
       services.stithy = {
         enable = true;
-        package = self.packages.${pkgs.stdenv.hostPlatform.system}.stithyd-vmtest; # faster to build than release
+        package = self.packages.${pkgs.stdenv.hostPlatform.system}.stithyd-dev; # shares the checks' dependency build
         createLocalDatabase = true;
         bootstrapAdmin.passwordFile = pkgs.writeText "stithy-admin-password" "correct horse battery";
         # An SMTP password in a root-only file, as sops-nix leaves it.

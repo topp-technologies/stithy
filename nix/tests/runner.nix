@@ -18,7 +18,7 @@ in
         openFirewall = true;
         bootstrapAdmin.passwordFile = pkgs.writeText "stithy-admin-password" password;
         allowedProjectRoots = [ "/srv/projects" ];
-        package = self.packages.${pkgs.stdenv.hostPlatform.system}.stithyd-vmtest; # faster to build than release
+        package = self.packages.${pkgs.stdenv.hostPlatform.system}.stithyd-dev; # shares the checks' dependency build
       };
       environment.systemPackages = [
         pkgs.curl
@@ -38,7 +38,7 @@ in
       imports = [ self.nixosModules.runner ];
       services.stithy-runner = {
         enable = true;
-        package = self.packages.${pkgs.stdenv.hostPlatform.system}.stithyd-vmtest;
+        package = self.packages.${pkgs.stdenv.hostPlatform.system}.stithyd-dev;
         extraPackages = [ fakeClaude ];
       };
       users.users.carol = {

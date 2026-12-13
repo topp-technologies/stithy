@@ -164,35 +164,39 @@ let
     CARGO_PROFILE = "dev";
     CARGO_PROFILE_DEV_DEBUG = "line-tables-only";
   };
+  # Clippy, the tests and the VM tests' stithyd share this one build of the
+  # dependencies: each profile (and target) compiles all of them again, wasmtime
+  # and all, which is most of a check's time.
   devArtifacts = craneLib.buildDepsOnly devArgs;
-
-  # What the VM tests run: the vmtest profile builds in about half the time of release.
-  vmtestArgs = commonArgs // {
-    CARGO_PROFILE = "vmtest";
-  };
-  vmtest = {
-    inherit craneLib;
-    cargoArtifacts = craneLib.buildDepsOnly vmtestArgs;
-    args = vmtestArgs;
-  };
 
   # The catalog that comes with Stithy (its default set, workflows, blocks
   # and ready-made automations), laid out as share/stithy/catalog: the local
-  # copy a package installs beside the binary.
-  stithy-catalog-tool = craneLib.buildPackage (
-    commonArgs
-    // {
-      inherit cargoArtifacts;
-      pname = "stithy-catalog-tool";
-      cargoExtraArgs = "--locked -p stithy-catalog-tool";
-      doCheck = false;
-      meta.mainProgram = "stithy-catalog";
-    }
-  );
-  stithy-catalog = pkgs.runCommand "stithy-catalog-${version}" { } ''
-    ${lib.getExe stithy-catalog-tool} --out $out/share/stithy/catalog \
-      --views ${stithy-web}/plugin-views --library ${../catalog/library} --items ${../catalog/items}
-  '';
+  # copy a package installs beside the binary. The tool links stithyd, so it is
+  # built from the same dependencies as the stithyd it goes with.
+  mkCatalog =
+    {
+      craneLib,
+      args ? { },
+      cargoArtifacts,
+    }:
+    let
+      tool = craneLib.buildPackage (
+        commonArgs
+        // args
+        // {
+          inherit cargoArtifacts;
+          pname = "stithy-catalog-tool";
+          cargoExtraArgs = "--locked -p stithy-catalog-tool";
+          doCheck = false;
+          meta.mainProgram = "stithy-catalog";
+        }
+      );
+    in
+    pkgs.runCommand "stithy-catalog-${version}" { } ''
+      ${lib.getExe tool} --out $out/share/stithy/catalog \
+        --views ${stithy-web}/plugin-views --library ${../catalog/library} --items ${../catalog/items}
+    '';
+  stithy-catalog = mkCatalog { inherit craneLib cargoArtifacts; };
 
   mkStithyd =
     {
@@ -201,6 +205,9 @@ let
       cargoArtifacts,
       features ? [ ],
     }:
+    let
+      catalog = mkCatalog { inherit craneLib args cargoArtifacts; };
+    in
     craneLib.buildPackage (
       commonArgs
       // args
@@ -215,7 +222,7 @@ let
         # The catalog beside the binary: a new server installs the default set from it.
         postInstall = ''
           mkdir -p $out/share/stithy
-          cp -r --no-preserve=mode ${stithy-catalog}/share/stithy/catalog $out/share/stithy/catalog
+          cp -r --no-preserve=mode ${catalog}/share/stithy/catalog $out/share/stithy/catalog
           for f in ${../LICENSE} ${../LICENSE-MIT} ${../NOTICE} ${../THIRD-PARTY-LICENSES}; do
             install -Dm0644 $f $out/share/licenses/stithy/''${f#*-}
           done
@@ -267,7 +274,14 @@ rec {
   };
 
   stithyd = mkStithyd { inherit craneLib cargoArtifacts; };
-  stithyd-vmtest = mkStithyd vmtest;
+  # What the VM tests run: a debug build on the checks' dependencies, so a check
+  # compiles them once (its plugins compile fast all the same: Cranelift is
+  # optimized in the dev profile, see Cargo.toml).
+  stithyd-dev = mkStithyd {
+    inherit craneLib;
+    cargoArtifacts = devArtifacts;
+    args = devArgs;
+  };
   stithyd-static = mkStithyd {
     craneLib = craneLibStatic;
     cargoArtifacts = staticArtifacts;

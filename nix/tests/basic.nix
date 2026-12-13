@@ -16,7 +16,7 @@
       ];
       services.stithy = {
         enable = true;
-        package = self.packages.${pkgs.stdenv.hostPlatform.system}.stithyd-vmtest; # faster to build than release
+        package = self.packages.${pkgs.stdenv.hostPlatform.system}.stithyd-dev; # shares the checks' dependency build
         bootstrapAdmin.passwordFile = pkgs.writeText "stithy-admin-password" "correct horse battery";
         allowedProjectRoots = [ "/srv/projects" ];
         # The machine's own mail system, no SMTP settings: a stand-in that keeps the message.
@@ -30,7 +30,7 @@
       # The runner on the server itself, as stithy-runner, for the admin:
       # paired with a code put in its file.
       services.stithy-runner = {
-        package = self.packages.${pkgs.stdenv.hostPlatform.system}.stithyd-vmtest;
+        package = self.packages.${pkgs.stdenv.hostPlatform.system}.stithyd-dev;
         extraPackages = [ fakeClaude ];
         system = {
           enable = true;

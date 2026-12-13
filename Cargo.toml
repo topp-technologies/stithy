@@ -83,13 +83,6 @@ lto = "thin"
 codegen-units = 1
 strip = true
 
-# The VM tests' build: release behaviour without the link-time work that only buys a
-# shipped binary its last bit of speed (nix/package.nix, `vmtest`).
-[profile.vmtest]
-inherits = "release"
-lto = false
-codegen-units = 16
-
 # Debug builds keep line numbers for our own crates (backtraces show file and
 # line) and no debug info for dependencies: with full debug info, wasmtime and
 # Cranelift made the binary 1 GB. For a debugger, set `debug = true` locally.

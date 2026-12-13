@@ -42,7 +42,7 @@
           inherit (p)
             stithyd
             stithyd-static
-            stithyd-vmtest
+            stithyd-dev
             stithy-web
             stithy-plugins
             stithy-catalog
@@ -56,8 +56,9 @@
           p = packagesFor pkgs;
         in
         {
+          # Not the release build: the packages job and releases make it; a check would
+          # compile every dependency once more in that profile.
           inherit (p)
-            stithyd
             clippy
             tests
             plugin-tests
