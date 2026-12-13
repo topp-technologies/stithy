@@ -1,6 +1,9 @@
 { pkgs, config, ... }:
 
 {
+  # CI's binary cache: what a GitHub run built (the checks, the packages) comes from there.
+  cachix.pull = [ "topp-tech" ];
+
   # Dev instance state lives inside .devenv so it never touches a real install.
   env = {
     STITHY_DATA_DIR = "${config.devenv.state}/stithy";
@@ -103,9 +106,11 @@
     set -eu
     cd "$DEVENV_ROOT"
     [ $# -eq 0 ] && set -- tests
-    if [ "$1" = all ]; then exec nix flake check -L; fi
+    # What CI already built comes from its cache (Cachix topp-tech) instead of being compiled again.
+    cache="--option extra-substituters https://topp-tech.cachix.org --option extra-trusted-public-keys topp-tech.cachix.org-1:aR8jyaX3uxN/g9pNAFeoMBJUtoAtaGEh2kfHFk043j8="
+    if [ "$1" = all ]; then exec nix flake check -L $cache; fi
     system=$(nix config show system)
-    exec nix build --no-link -L $(printf ".#checks.$system.%s " "$@")
+    exec nix build --no-link -L $cache $(printf ".#checks.$system.%s " "$@")
   '';
 
   # `test-postgres [cargo test args]`: runs the store and daemon tests on a throwaway
