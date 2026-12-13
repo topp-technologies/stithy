@@ -20,8 +20,8 @@ jobs:
             nfpm_arch: arm64
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: cachix/install-nix-action@v31
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
       - name: Build and pack
         run: |
           nix build -L .#stithyd-static && install -Dm0755 result/bin/stithyd dist/stithyd
@@ -34,7 +34,7 @@ jobs:
         run: |
           awk -v v="[${GITHUB_REF_NAME#v}]" '$1 == "##" { on = ($2 == v); next } /^\[[^]]+\]: / { next } on' CHANGELOG.md > notes.md
           test -s notes.md || { echo "CHANGELOG.md has no section ## [${GITHUB_REF_NAME#v}]"; exit 1; }
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           body_path: notes.md
           files: |
@@ -47,14 +47,14 @@ jobs:
   macos:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-darwin,x86_64-apple-darwin,wasm32-wasip2
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 12
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -73,6 +73,6 @@ jobs:
             cp -r dist/catalog dist/$arch/catalog
             tar -czf stithyd-$arch-macos.tar.gz -C dist/$arch stithyd catalog LICENSE LICENSE-MIT NOTICE THIRD-PARTY-LICENSES
           done
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: stithyd-*-macos.tar.gz
