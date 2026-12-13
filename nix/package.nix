@@ -26,7 +26,7 @@ let
       inherit (finalAttrs) pname version src;
       pnpm = pkgs.pnpm_12;
       fetcherVersion = 4;
-      hash = "sha256-11x/eOIleaAX1PPfFeJHLZp+TNG+JEoKPJxVh9xFIAk=";
+      hash = "sha256-y1EQJ38LUsCiFuLtvPVaDfriCr5rTJwk/sLf+8xpkmA=";
     };
     buildPhase = ''
       runHook preBuild
