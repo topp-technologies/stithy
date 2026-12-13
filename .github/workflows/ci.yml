@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
 
+# A newer push to the same branch or pull request makes the older run moot.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   # Every commit of a pull request certifies the Developer Certificate of
   # Origin with a Signed-off-by line (CONTRIBUTING.md).
@@ -74,6 +79,12 @@ jobs:
       - uses: cachix/install-nix-action@v32
         with:
           extra_nix_config: system-features = nixos-test benchmark big-parallel kvm
+      # Stithy's binary cache: a run builds only what changed since one that pushed.
+      # Pull requests from forks have no token and only pull.
+      - uses: cachix/cachix-action@v18
+        with:
+          name: stithy
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
       - run: nix flake check -L
 
   # The flake checks run the tests on SQLite; this runs the store and daemon tests on Postgres.
@@ -106,6 +117,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v32
+      # Stithy's binary cache: a run builds only what changed since one that pushed.
+      # Pull requests from forks have no token and only pull.
+      - uses: cachix/cachix-action@v18
+        with:
+          name: stithy
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
       - name: Build the static binaries
         run: |
           nix build -L .#stithyd-static && install -Dm0755 result/bin/stithyd dist/stithyd
@@ -187,8 +204,14 @@ jobs:
       - if: failure()
         run: cat stithyd.log || true
 
+  # In two halves on two runners: the suite alone takes 20 minutes on one.
   browser-tests:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    name: browser-tests (${{ matrix.shard }}/2)
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -214,10 +237,16 @@ jobs:
         run: pnpm -C web exec playwright install --with-deps chromium
       - name: Run the browser tests
         # The tests' own daemons keep their logs beside the results, which a failure uploads.
-        run: mkdir -p web/e2e-results/daemons && STITHY_E2E_LOGS=$PWD/web/e2e-results/daemons pnpm -C web e2e
+        env:
+          SHARD: ${{ matrix.shard }}/2
+        run: |
+          mkdir -p web/e2e-results/daemons
+          export STITHY_E2E_LOGS=$PWD/web/e2e-results/daemons
+          pnpm -C web exec playwright test --shard="$SHARD"
+          pnpm -C web exec playwright test --config playwright.team.config.ts --shard="$SHARD"
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: browser-tests
+          name: browser-tests-${{ matrix.shard }}
           path: web/e2e-results/
           retention-days: 14
