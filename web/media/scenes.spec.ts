@@ -1,11 +1,12 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { expect, test, type Page } from "@playwright/test";
 
 import { packViews } from "../e2e/package";
-import { beat, PHONE, press, stage, STILL, still } from "./stage";
+import { beat, ffmpeg, OUT, PHONE, press, stage, STILL, still } from "./stage";
 import { ALLOW, allow, atWork, backToTask, busyBoard, confirmIn, example, openSession, sendBack, sessionUrl, terminalSession, through, twoWeeks, until, waitedLong } from "./walk";
 
 // The website's media, in this order (each scene goes on from the one before,
@@ -299,4 +300,19 @@ test("phone stills", async ({ browser }) => {
   await expect(page.getByRole("dialog", { name: "Notifications" }).getByRole("listitem").first()).toBeVisible();
   await still(page, "phone-inbox");
   await close();
+});
+
+// The README's picture: the board's and the phone's stills from above, in a window and a phone (media/readme.html).
+test("readme picture", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 });
+  await page.goto(`file://${join(dirname(fileURLToPath(import.meta.url)), "readme.html")}`);
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator("img")).toHaveCount(3);
+  await page.waitForTimeout(300);
+  const work = mkdtempSync(join(tmpdir(), "stithy-readme-"));
+  await page.screenshot({ path: join(work, "readme.png") });
+  // Lossy: a lossless picture of this size would be half a megabyte on every visit to the repository.
+  ffmpeg("-i", join(work, "readme.png"), "-c:v", "libwebp", "-quality", "88", join(OUT, "readme.webp"));
+  rmSync(work, { recursive: true, force: true });
+  await page.close();
 });

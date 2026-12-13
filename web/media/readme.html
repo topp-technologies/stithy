@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- The picture at the top of the README, made from the stills by "readme picture" in scenes.spec.ts. -->
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:SG;src:url("../node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2") format("woff2");font-weight:300 700}
+@font-face{font-family:BS;src:url("../node_modules/@fontsource-variable/big-shoulders-stencil-display/files/big-shoulders-stencil-display-latin-wght-normal.woff2") format("woff2");font-weight:100 900}
+html,body{margin:0}
+body{width:1280px;height:720px;overflow:hidden;position:relative;font-family:SG,sans-serif;color:#ece6dc;
+ background:radial-gradient(900px 420px at 50% 112%,rgba(255,122,47,.38),transparent 70%),radial-gradient(600px 300px at 50% -10%,rgba(255,211,107,.08),transparent 70%),#14120f}
+body::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(236,230,220,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(236,230,220,.035) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 75%)}
+.head{position:absolute;top:44px;left:0;right:0;text-align:center}
+.brand{display:inline-flex;align-items:center;gap:12px;font-family:BS;font-weight:800;font-size:34px;letter-spacing:.06em}
+.brand img{width:44px}
+h1{margin:14px 0 0;font-size:44px;font-weight:600;letter-spacing:-.02em}
+h1 em{font-style:normal;color:#ff7a2f}
+.win{position:absolute;left:110px;top:200px;width:940px;border-radius:14px;overflow:hidden;border:1px solid rgba(236,230,220,.14);background:#1b1814;
+ box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.4)}
+.bar{height:34px;display:flex;align-items:center;justify-content:center;background:#211d18;border-bottom:1px solid rgba(236,230,220,.08)}
+.bar span{display:flex;align-items:center;gap:7px;width:360px;height:22px;padding:0 12px;box-sizing:border-box;border-radius:11px;background:#14120f;border:1px solid rgba(236,230,220,.08);font-size:12px;color:#8f877b}
+.bar span b{font-weight:400;color:#c9c1b4}
+.win img{display:block;width:100%}
+.phone{position:absolute;left:940px;top:336px;width:240px;padding:9px;border-radius:38px;background:#0c0b09;border:1px solid rgba(236,230,220,.18);
+ box-shadow:0 40px 80px rgba(0,0,0,.7)}
+.phone img{display:block;width:100%;border-radius:30px}
+body::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,rgba(20,18,15,.92));z-index:3}</style></head><body>
+<div class="head"><div class="brand"><img src="../../site/src/assets/mark.svg">STITHY</div>
+<h1>Where your agents do the <em>hammering.</em></h1></div>
+<div class="win"><div class="bar"><span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#8f877b" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><em style="font-style:normal"><b>stithy.example.com</b>/p/demo/board</em></span></div><img src="../../site/public/media/board.webp"></div>
+<div class="phone"><img src="../../site/public/media/phone-board.webp"></div>
+</body></html>

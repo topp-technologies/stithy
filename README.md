@@ -1,6 +1,6 @@
 # Stithy
 
-![Stithy's board: the tasks waiting for you, each with its next step](site/public/media/og.jpg)
+![Stithy, where your agents do the hammering: the board in a browser and on a phone, the tasks waiting for you, each with its next step](site/public/media/readme.webp)
 
 Stithy runs your coding agents on your own machine or server and puts
 their work on a board of tasks. You drive it from the browser, on a desktop

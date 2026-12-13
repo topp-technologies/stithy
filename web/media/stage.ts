@@ -124,7 +124,7 @@ export async function stage(
   };
 }
 
-function ffmpeg(...args: string[]) {
+export function ffmpeg(...args: string[]) {
   const run = spawnSync("ffmpeg", ["-y", "-loglevel", "error", ...args], { encoding: "utf8" });
 
   if (run.status !== 0) throw new Error(`ffmpeg ${args.join(" ")}: ${run.stderr}`);
