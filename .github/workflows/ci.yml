@@ -213,7 +213,8 @@ jobs:
       - name: Install Chromium
         run: pnpm -C web exec playwright install --with-deps chromium
       - name: Run the browser tests
-        run: pnpm -C web e2e
+        # The tests' own daemons keep their logs beside the results, which a failure uploads.
+        run: mkdir -p web/e2e-results/daemons && STITHY_E2E_LOGS=$PWD/web/e2e-results/daemons pnpm -C web e2e
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

@@ -109,7 +109,8 @@ export async function startDaemon(
   const healthy = async () => {
     try {
       await expect
-        .poll(async () => (await fetch(`${url}/api/health`).catch(() => null))?.ok ?? false, { timeout: 15_000 })
+        // A CI runner's few cores are busy with the browsers too: give it a minute.
+        .poll(async () => (await fetch(`${url}/api/health`).catch(() => null))?.ok ?? false, { timeout: process.env.CI ? 60_000 : 15_000 })
         .toBe(true);
     } catch (e) {
       stop();

@@ -159,6 +159,10 @@ export default async function globalSetup() {
     PATH: path,
     // What sandboxed agents keep between sessions (pi's compile caches).
     XDG_CACHE_HOME: join(root, "xdg-cache"),
+    // The plugins' compiled WebAssembly, shared by every daemon of the run (the tests' own inherit it):
+    // each would otherwise compile all the plugins it comes with again, which takes longer than a
+    // test waits for it to start on a small CI runner.
+    STITHY_PLUGIN_CACHE: join(root, "wasmtime-cache"),
     RUST_LOG: "stithyd=info",
     // Short, so a test can see a quiet agent marked; long enough not to touch
     // others. Real agents keep the default.
