@@ -116,7 +116,9 @@ fn pick(options: &[usize]) -> QuestionAnswer {
 async fn the_chat_starts_on_a_message_and_resumes_when_parked() {
     let h = setup().await;
     let assistant = service(&h);
-    assistant.park_after(Duration::from_millis(80));
+    // No parking while it converses: on a busy runner 80 ms idle passed before the answer
+    // below reached it. The delay is taken when a turn ends, so it is short for the last one.
+    assistant.park_after(Duration::from_secs(60));
     // A task gets its assistant only when the user writes.
     let task = h
         .tasks
@@ -193,6 +195,7 @@ async fn the_chat_starts_on_a_message_and_resumes_when_parked() {
         Some(sent(&h)).filter(|s| s.contains("The user answered your question “Start it now?”: Yes"))
     })
     .await;
+    assistant.park_after(Duration::from_millis(80));
     turn(&h, &own, "Started.").await;
 
     // Idle a while: parked, and the next message resumes the same conversation.
