@@ -66,11 +66,18 @@ jobs:
           cd plugins && nix shell --inputs-from .. nixpkgs#cargo-deny -c cargo deny --config ../deny.toml check
       - name: pnpm audit
         run: nix shell --inputs-from . nixpkgs#pnpm -c pnpm -C web audit --prod --audit-level high
+      # Each crate and package under its license, as listed, not the file byte for byte: here
+      # cargo-about can group one crate under its own copy of a license text it shares
+      # elsewhere (ureq's Apache-2.0), which a desktop doesn't.
       - name: THIRD-PARTY-LICENSES is current
         run: |
+          # The lines between a license's "used by:" and the next blank line: name and version.
+          entries() { awk '/, used by:$/ { license = $0; inlist = 1; next } inlist && /^$/ { inlist = 0 } inlist { print license " " $1 " " $2 }' "$1" | sort -u; }
+          entries THIRD-PARTY-LICENSES > /tmp/committed
           nix shell --inputs-from . nixpkgs#cargo nixpkgs#cargo-about nixpkgs#pnpm nixpkgs#nodejs -c sh -c \
             'pnpm -C web install --frozen-lockfile && packaging/licenses/generate.sh'
-          git diff --exit-code THIRD-PARTY-LICENSES || { echo "Run gen-third-party and commit the file."; exit 1; }
+          entries THIRD-PARTY-LICENSES > /tmp/generated
+          diff /tmp/committed /tmp/generated || { echo "Run gen-third-party and commit the file."; exit 1; }
 
   flake-check:
     runs-on: ubuntu-latest
