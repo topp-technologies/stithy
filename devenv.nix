@@ -38,6 +38,8 @@
       # The docs' diagrams (gen-diagrams): D2, and Python for those drawn by hand.
       d2
       python3
+      # CI's runs and their logs (`gh run view --log-failed`), pull requests.
+      gh
     ]
     # The agents' sandbox: the dev daemon (`devenv up`) finds it on its own PATH,
     # which doesn't have the system's.
