@@ -3,6 +3,16 @@ name: CI
 on:
   push:
     branches: [main]
+    # A push of only the website or texts no build reads needs no CI (pages.yml builds the
+    # site). The two pages the daemon builds in (the guide for agents) still count. Pull
+    # requests always run: their required checks would wait forever otherwise.
+    paths:
+      - "**"
+      - "!site/**"
+      - "!docs/**"
+      - "!*.md"
+      - "docs/plugins.md"
+      - "docs/writing-plugins.md"
   pull_request:
 
 # A newer push to the same branch or pull request makes the older run moot.
@@ -176,6 +186,9 @@ jobs:
   # macOS: the tests, then Stithy for one person (no root, settings at home)
   # with Homebrew's tmux. Windows runs the Linux build in WSL2.
   macos:
+    # On main only: a quarter of an hour on a runner that is scarce, for what rarely differs
+    # from Linux in a pull request.
+    if: github.event_name == 'push'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
