@@ -164,6 +164,9 @@ struct Inner {
     api: RwLock<Option<Arc<dyn app::ApiGate>>>,
     /// Wakes the deliveries when something new is to be told.
     wake: tokio::sync::Notify,
+    /// Installing the default set at the start: the plugins are loaded once afterwards, not
+    /// all of them again after each one (that took a fresh server seconds).
+    installing_defaults: std::sync::atomic::AtomicBool,
 }
 
 /// A plugin that failed too often and was stopped.
@@ -291,12 +294,23 @@ impl PluginService {
                 catalogs,
                 api: RwLock::new(None),
                 wake: tokio::sync::Notify::new(),
+                installing_defaults: std::sync::atomic::AtomicBool::new(false),
             }),
         };
+        // What a start spends its time on (RUST_LOG=stithyd=debug): loading compiles a plugin
+        // whose compiled form isn't cached yet.
+        let step = std::time::Instant::now();
         service.inner.catalogs.refresh().await;
+        tracing::debug!(ms = step.elapsed().as_millis(), "plugins: catalogs read");
+        let step = std::time::Instant::now();
         service.install_defaults().await?;
+        tracing::debug!(ms = step.elapsed().as_millis(), "plugins: default set installed");
+        let step = std::time::Instant::now();
         service.update_all().await;
+        tracing::debug!(ms = step.elapsed().as_millis(), "plugins: updates installed");
+        let step = std::time::Instant::now();
         service.reload_all().await?;
+        tracing::debug!(ms = step.elapsed().as_millis(), "plugins: loaded");
         // Every few hours the catalogs are read again and updates installed.
         let checking = service.clone();
         tokio::spawn(async move {
@@ -313,6 +327,14 @@ impl PluginService {
     /// once, allowed all it asks as if an admin had; one an admin removed
     /// stays removed.
     async fn install_defaults(&self) -> anyhow::Result<()> {
+        use std::sync::atomic::Ordering;
+        self.inner.installing_defaults.store(true, Ordering::SeqCst);
+        let installed = self.install_default_set().await;
+        self.inner.installing_defaults.store(false, Ordering::SeqCst);
+        installed
+    }
+
+    async fn install_default_set(&self) -> anyhow::Result<()> {
         let offered = self.inner.store.plugins().defaults_offered().await?;
         for (catalog, entry) in self.inner.catalogs.entries() {
             if entry.kind != EntryKind::Plugin || !entry.default || offered.contains(&entry.id) {
@@ -1471,8 +1493,17 @@ impl PluginService {
         {
             self.forget_wasm(&old.sha256).await?;
         }
-        self.reload_all().await?;
+        self.reload_after_add().await?;
         self.get(&manifest.id).await
+    }
+
+    /// After a plugin was added: all of them loaded again, unless the start installs its
+    /// default set (it loads them once when that is done).
+    async fn reload_after_add(&self) -> ServiceResult<()> {
+        if self.inner.installing_defaults.load(std::sync::atomic::Ordering::SeqCst) {
+            return Ok(());
+        }
+        Ok(self.reload_all().await?)
     }
 
     /// A plugin of views alone: nothing to compile or keep but its manifest.
@@ -1495,7 +1526,7 @@ impl PluginService {
         {
             self.forget_wasm(&old.sha256).await?;
         }
-        self.reload_all().await?;
+        self.reload_after_add().await?;
         self.get(&manifest.id).await
     }
 

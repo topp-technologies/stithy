@@ -27,6 +27,10 @@ release copies its section into its notes on GitHub.
 
 ### Changed
 
+- A new server is ready sooner on its first start: it loads the plugins it
+  comes with once, after installing them all, instead of all of them again
+  after each one (a third of the time when their compiled forms are
+  cached). How long each step of a start took is logged at debug level.
 - Agents, workflow commands and task terminals run only on runners, never
   as the server's own account, and Stithy never starts a runner itself.
   The packages and the NixOS module bring a runner service with an account

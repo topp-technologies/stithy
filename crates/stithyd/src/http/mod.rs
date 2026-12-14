@@ -435,7 +435,9 @@ pub async fn serve(config: Config, figment: &figment::Figment, store: Store) -> 
     let quiet_after = (config.quiet_after_secs > 0).then(|| Duration::from_secs(config.quiet_after_secs));
     // A time zone that isn't one stops the start, before plugins' schedules need it.
     stithy_core::schedule::time_zone(config.time_zone.as_deref()).map_err(anyhow::Error::msg)?;
+    let started = std::time::Instant::now();
     let state = AppState::new(config, figment, store.clone()).await?;
+    tracing::debug!(ms = started.elapsed().as_millis(), "services started");
     state.sessions().set_prices(state.config().prices.clone());
     spawn_session_cleanup(state.clone());
     if let Err(e) = state.sessions().reconcile().await {
@@ -486,7 +488,7 @@ pub async fn serve(config: Config, figment: &figment::Figment, store: Store) -> 
     crate::services::collections::dev::spawn_runner(state.collections().clone(), state.plugins().clone(), state.bus());
 
     let listener = tokio::net::TcpListener::bind(listen).await?;
-    tracing::info!(%listen, "stithyd listening");
+    tracing::info!(%listen, ready_ms = started.elapsed().as_millis(), "stithyd listening");
     axum::serve(
         listener,
         router(state).into_make_service_with_connect_info::<SocketAddr>(),
