@@ -360,6 +360,11 @@ async fn what_you_turned_off_isnt_sent_and_the_queue_outlives_a_restart() {
         .set_prefs(h.user.id, prefs, Some("ada@example.com".into()))
         .await
         .unwrap();
+    // Turned off, nothing goes out. Both services above handle the move, and the slower one
+    // may queue it again after the queue was emptied (seen on Postgres): sending drops it.
+    let before = sent(&n).len() + sent(&again).len();
+    assert_eq!(n.notify.send_due(later() + RETRY_SECS).await.unwrap(), 0);
+    assert_eq!(sent(&n).len() + sent(&again).len(), before);
     assert!(h.store.emails().queued(h.user.id).await.unwrap().is_empty());
     assert!(n.notify.send_test(h.user.id).await.is_ok());
 }

@@ -37,7 +37,13 @@ if (process.env.STITHY_SESSION_ID) {
   const keep = ["STITHY_AGENT_URL", "STITHY_HOOK_TOKEN"];
   // E2E_*: what a test's project sets up for its agents (its .envrc).
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => keep.includes(k) || k.startsWith("E2E_")));
-  launched({ args, env, instructions: option("--append-system-prompt") ?? "", prompt: firstPrompt });
+  const fields = { args, env, prompt: firstPrompt };
+  const instructions = option("--append-system-prompt");
+
+  // As a chat they come with the first message; a second start (a resume) keeps them, as Claude's transcript does.
+  if (instructions !== undefined) fields.instructions = instructions;
+
+  launched(fields);
 }
 
 /** Writes (or adds to) what tests read about the launch: as a chat the instructions and the prompt come later. */
