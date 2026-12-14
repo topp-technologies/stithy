@@ -41,7 +41,11 @@ function freePort(): Promise<number> {
 }
 
 async function waitForHealth(url: string, daemon: ReturnType<typeof spawn>, log: string) {
-  for (let i = 0; i < 100; i++) {
+  // A fresh daemon compiles every plugin it comes with first: on a small CI runner that takes
+  // longer than here.
+  const tries = process.env.CI ? 600 : 100;
+
+  for (let i = 0; i < tries; i++) {
     if (daemon.exitCode !== null) break;
 
     try {
@@ -53,7 +57,10 @@ async function waitForHealth(url: string, daemon: ReturnType<typeof spawn>, log:
     await new Promise((r) => setTimeout(r, 200));
   }
 
-  throw new Error(`stithyd did not start, see ${log}`);
+  // Its end too: on CI the log goes with the runner.
+  const tail = existsSync(log) ? readFileSync(log, "utf8").split("\n").slice(-30).join("\n") : "";
+
+  throw new Error(`stithyd did not start${daemon.exitCode === null ? " in time" : ` (exit ${daemon.exitCode})`}, see ${log}:\n${tail}`);
 }
 
 /**
