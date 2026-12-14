@@ -32,7 +32,7 @@ jobs:
         run: |
           nix build -L .#stithyd-static && install -Dm0755 result/bin/stithyd dist/stithyd
           cp -r result/share/stithy/catalog dist/catalog
-          tar -czf stithyd-${{ matrix.arch }}-linux.tar.gz -C dist stithyd catalog -C .. LICENSE LICENSE-MIT NOTICE THIRD-PARTY-LICENSES
+          tar -czf stithyd-${{ matrix.arch }}-linux.tar.gz -C dist stithyd catalog -C .. LICENSE NOTICE THIRD-PARTY-LICENSES
           for kind in rpm deb; do
             VERSION=${GITHUB_REF_NAME#v} ARCH=${{ matrix.nfpm_arch }} nix run nixpkgs#nfpm -- package -p $kind -f packaging/nfpm.yaml -t .
           done
@@ -75,9 +75,9 @@ jobs:
           cargo run --locked --release -p stithy-catalog-tool -- --out dist/catalog
           for arch in aarch64 x86_64; do
             cargo build --locked --release -p stithyd --target $arch-apple-darwin
-            mkdir -p dist/$arch && cp target/$arch-apple-darwin/release/stithyd dist/$arch/ && cp LICENSE LICENSE-MIT NOTICE THIRD-PARTY-LICENSES dist/$arch/
+            mkdir -p dist/$arch && cp target/$arch-apple-darwin/release/stithyd dist/$arch/ && cp LICENSE NOTICE THIRD-PARTY-LICENSES dist/$arch/
             cp -r dist/catalog dist/$arch/catalog
-            tar -czf stithyd-$arch-macos.tar.gz -C dist/$arch stithyd catalog LICENSE LICENSE-MIT NOTICE THIRD-PARTY-LICENSES
+            tar -czf stithyd-$arch-macos.tar.gz -C dist/$arch stithyd catalog LICENSE NOTICE THIRD-PARTY-LICENSES
           done
       - uses: softprops/action-gh-release@v3
         with:

@@ -36,7 +36,7 @@ case "$KIND" in
     cp /src/packaging/systemd/user/stithy-runner.service $b/stithy-runner.user.service
     cp /src/packaging/sysusers.conf $b/stithy.sysusers
     cp /src/packaging/config.toml $b/config.toml
-    tar -czf $b/stithyd-0.1.0-x86_64-linux.tar.gz -C /dist stithyd catalog -C /src LICENSE LICENSE-MIT NOTICE THIRD-PARTY-LICENSES
+    tar -czf $b/stithyd-0.1.0-x86_64-linux.tar.gz -C /dist stithyd catalog -C /src LICENSE NOTICE THIRD-PARTY-LICENSES
     chown -R builder $b
     quiet runuser -u builder -- sh -c "cd $b && makepkg -f --noconfirm"
     quiet pacman -U --noconfirm $b/stithy-bin-0.1.0-1-x86_64.pkg.tar.zst

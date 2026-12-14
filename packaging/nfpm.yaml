@@ -44,8 +44,6 @@ contents:
     dst: /usr/share/licenses/stithy/LICENSE
   - src: NOTICE
     dst: /usr/share/licenses/stithy/NOTICE
-  - src: LICENSE-MIT
-    dst: /usr/share/licenses/stithy/LICENSE-MIT
   - src: THIRD-PARTY-LICENSES
     dst: /usr/share/licenses/stithy/THIRD-PARTY-LICENSES
   - dst: /var/lib/stithy

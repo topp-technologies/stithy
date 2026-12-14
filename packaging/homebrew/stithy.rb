@@ -24,7 +24,7 @@ class Stithy < Formula
     bin.install "stithyd"
     # The local copy of the catalog: found beside the binary as ../share/stithy/catalog.
     (share/"stithy").install "catalog"
-    prefix.install "LICENSE", "LICENSE-MIT", "NOTICE", "THIRD-PARTY-LICENSES"
+    prefix.install "LICENSE", "NOTICE", "THIRD-PARTY-LICENSES"
   end
 
   def caveats

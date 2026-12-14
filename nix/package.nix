@@ -223,7 +223,7 @@ let
         postInstall = ''
           mkdir -p $out/share/stithy
           cp -r --no-preserve=mode ${catalog}/share/stithy/catalog $out/share/stithy/catalog
-          for f in ${../LICENSE} ${../LICENSE-MIT} ${../NOTICE} ${../THIRD-PARTY-LICENSES}; do
+          for f in ${../LICENSE} ${../NOTICE} ${../THIRD-PARTY-LICENSES}; do
             install -Dm0644 $f $out/share/licenses/stithy/''${f#*-}
           done
         '';
