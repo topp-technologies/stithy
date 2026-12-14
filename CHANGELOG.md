@@ -78,6 +78,9 @@ release copies its section into its notes on GitHub.
 
 ### Fixed
 
+- On a phone, renaming a runner whose host name is long (Settings →
+  Account → Runners): the line saying it is online no longer lies over the
+  Save button.
 - A notification about a task or session that was deleted stays in the
   bell, saying "Deleted since", and no longer leads to a page that is gone.
 - A chat with the tutorial's demo agent shows its model as Demo, not Default.

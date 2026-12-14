@@ -49,7 +49,7 @@ function RunnerRow({ runner, several, showOwner }: { runner: RunnerInfo; several
           <span className="font-medium">{runner.name}</span>
         ) : (
           <form
-            className="flex min-w-0 flex-1 gap-2"
+            className="flex min-w-0 flex-[1_1_16rem] gap-2"
             onSubmit={(e) => {
               e.preventDefault();
               rename.mutate({ id: runner.id, name }, { onSuccess: () => setName(null) });
