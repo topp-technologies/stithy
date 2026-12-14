@@ -82,6 +82,8 @@ release copies its section into its notes on GitHub.
 
 ### Fixed
 
+- A plugin removed while the plugins were being loaded stays removed: it
+  could come back as stopped.
 - In the automation editor on a phone, the first step no longer lands under
   the Add a trigger and Add a step buttons, where it couldn't be tapped.
 - Two sessions without a terminal that start at the same moment on a fresh

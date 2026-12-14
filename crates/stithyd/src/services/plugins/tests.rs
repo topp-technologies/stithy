@@ -494,6 +494,13 @@ async fn the_shipped_harnesses_are_ordinary_plugins_and_a_removed_one_stays_remo
         harness_ids(&app, &alice).await,
         ["claude", "pi", "omp", "demo-acp", "copilot"]
     );
+    // A load that began before the removal and fails doesn't bring it back.
+    store
+        .plugins()
+        .set_state("harness-demo", PluginState::Stopped, Some("it failed"), 0)
+        .await
+        .unwrap();
+    assert!(store.plugins().get("harness-demo").await.unwrap().is_none());
     let again = super::PluginService::start(
         store.clone(),
         &state.config().data_dir,

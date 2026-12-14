@@ -678,14 +678,18 @@ impl<'a> Plugins<'a> {
         Ok(())
     }
 
+    /// Its state, unless it was removed: a load that began before the removal (and failed)
+    /// doesn't bring it back. Only installing it again does (`put`).
     pub async fn set_state(&self, id: &str, state: PluginState, problem: Option<&str>, now: i64) -> Result<()> {
-        sqlx::query("UPDATE plugins SET state = $2, problem = $3, updated_at = $4 WHERE id = $1")
-            .bind(id)
-            .bind(state_str(state))
-            .bind(problem)
-            .bind(now)
-            .execute(self.pool)
-            .await?;
+        sqlx::query(
+            "UPDATE plugins SET state = $2, problem = $3, updated_at = $4 WHERE id = $1 AND state <> 'removed'",
+        )
+        .bind(id)
+        .bind(state_str(state))
+        .bind(problem)
+        .bind(now)
+        .execute(self.pool)
+        .await?;
         Ok(())
     }
 
