@@ -486,8 +486,11 @@ function Canvas({ flow, onChange, selection, onSelect, unreached, harness, readO
   );
 }
 
+/** The buttons at the top left (Add a trigger, Add a step): a fitted flow stays below them, or a phone can't tap its first step. */
+const TOOLBAR = 56;
+
 /** Fitting the whole flow stops at a readable size: past it, the canvas pans. */
-const FIT = { minZoom: 0.75, maxZoom: 1, padding: 0.2 };
+const FIT = { minZoom: 0.75, maxZoom: 1, padding: { top: `${TOOLBAR}px`, bottom: 0.2, x: 0.2 } } as const;
 
 /**
  * Brings a selected node into sight, e.g. one just added to the right of the
@@ -514,15 +517,15 @@ function FollowSelection({ selection }: { selection: FlowSelection }) {
       const right = left + (NODE_W + 48) * zoom;
       const bottom = top + NODE_H * zoom;
       const dx = left < 16 ? 16 - left : right > width - 16 ? width - 16 - right : 0;
-      const dy = top < 16 ? 16 - top : bottom > height - 16 ? height - 16 - bottom : 0;
+      const dy = top < TOOLBAR ? TOOLBAR - top : bottom > height - 16 ? height - 16 - bottom : 0;
 
       if (!dx && !dy) return;
 
       // Smaller first, as far as stays readable, so the start stays in sight too; only then panned.
       const all = rf.getNodesBounds(rf.getNodes());
-      const fits = Math.min((width - 64) / (all.width + 48), (height - 64) / all.height);
+      const fits = Math.min((width - 64) / (all.width + 48), (height - 32 - TOOLBAR) / all.height);
 
-      if (fits >= 0.8) void rf.fitView({ padding: 0.15, minZoom: 0.8, maxZoom: Math.min(zoom, 1), duration: 300 });
+      if (fits >= 0.8) void rf.fitView({ padding: { top: `${TOOLBAR}px`, bottom: 0.15, x: 0.15 }, minZoom: 0.8, maxZoom: Math.min(zoom, 1), duration: 300 });
       else void rf.setViewport({ x: vx + dx, y: vy + dy, zoom }, { duration: 300 });
     }, 80);
 
