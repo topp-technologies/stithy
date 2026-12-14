@@ -407,18 +407,22 @@ fn make_conversation_dir(session: SessionId) -> RunnerResult<PathBuf> {
     let mut ancestors: Vec<&Path> = dir.ancestors().take(3).collect();
     ancestors.reverse();
     // The runtime folder (or /tmp's folder of the account's), then Stithy's, then the session's.
+    // Made first, checked when it is there already: another session (or daemon) may make the
+    // same folder between a look and the making.
     for d in ancestors {
-        match std::fs::metadata(d) {
-            Ok(meta) if meta.uid() != me => {
-                return Err(RunnerError::Invalid(format!("{} isn't the account's own", d.display())));
-            }
-            Ok(meta) if meta.mode() & 0o077 != 0 => std::fs::set_permissions(d, std::fs::Permissions::from_mode(0o700))
-                .map_err(|e| RunnerError::Failed(anyhow::anyhow!("making {} private: {e}", d.display())))?,
-            Ok(_) => {}
-            Err(_) => std::fs::DirBuilder::new()
-                .mode(0o700)
-                .create(d)
-                .map_err(|e| RunnerError::Failed(anyhow::anyhow!("making {}: {e}", d.display())))?,
+        match std::fs::DirBuilder::new().mode(0o700).create(d) {
+            Ok(()) => continue,
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(RunnerError::Failed(anyhow::anyhow!("making {}: {e}", d.display()))),
+        }
+        let meta = std::fs::symlink_metadata(d)
+            .map_err(|e| RunnerError::Failed(anyhow::anyhow!("reading {}: {e}", d.display())))?;
+        if meta.uid() != me || !meta.is_dir() {
+            return Err(RunnerError::Invalid(format!("{} isn't the account's own", d.display())));
+        }
+        if meta.mode() & 0o077 != 0 {
+            std::fs::set_permissions(d, std::fs::Permissions::from_mode(0o700))
+                .map_err(|e| RunnerError::Failed(anyhow::anyhow!("making {} private: {e}", d.display())))?;
         }
     }
     Ok(dir)
@@ -1249,6 +1253,30 @@ impl Runner for LocalRunner {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Sessions that start at once share Stithy's folder of conversations: whichever makes it,
+    /// the others use it (a browser test's two daemons failed with "File exists").
+    #[test]
+    fn conversations_made_at_once_share_their_folder() {
+        let sessions: Vec<SessionId> = (0..16).map(|_| SessionId::new()).collect();
+        let start = Arc::new(std::sync::Barrier::new(sessions.len()));
+        let made: Vec<_> = sessions
+            .iter()
+            .map(|&session| {
+                let start = start.clone();
+                std::thread::spawn(move || {
+                    start.wait();
+                    make_conversation_dir(session)
+                })
+            })
+            .collect();
+        for (session, made) in sessions.iter().zip(made) {
+            let dir = made.join().unwrap().unwrap();
+            assert!(dir.is_dir());
+            assert_eq!(dir, conversation_dir(*session));
+            std::fs::remove_dir(dir).unwrap();
+        }
+    }
 
     fn job_runner() -> LocalRunner {
         let dir = tempfile::tempdir().unwrap();

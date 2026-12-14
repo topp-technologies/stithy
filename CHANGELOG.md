@@ -82,6 +82,8 @@ release copies its section into its notes on GitHub.
 
 ### Fixed
 
+- Two sessions without a terminal that start at the same moment on a fresh
+  machine both start: one failed with "File exists".
 - On a phone, renaming a runner whose host name is long (Settings →
   Account → Runners): the line saying it is online no longer lies over the
   Save button.
